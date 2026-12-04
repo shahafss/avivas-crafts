@@ -976,7 +976,7 @@ test('at 900 px (menu button) and 1024 px (full row) with a 60-character shop na
 
 type HeaderState = { bg: string; color: string; blur: string };
 
-/** Waits for the 250 ms transition to settle on a state, then returns it. */
+/** Waits for the 250 ms transition to settle and finish on a state, then returns it. */
 async function settledHeader(
   page: Page,
   y: number,
@@ -993,6 +993,14 @@ async function settledHeader(
       { message: `${label}: header settles ${want}`, timeout: 3000 },
     )
     .toBe(true);
+  // The alpha condition is met mid-fade; wait for the colour and blur transitions to finish too.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => document.getElementById('site-header')?.getAnimations().length ?? 0),
+      { message: `${label}: header transitions finish`, timeout: 3000 },
+    )
+    .toBe(0);
   return { ...(await headerLook(page)), blur: await headerBlur(page) };
 }
 

@@ -301,3 +301,11 @@ contrast measurement and the documents complete the feature.
   drop it; rename the test to match; (b) update `docs/design/storefront.md` (header budget text
   around "about 80–88 px … tested: two category links at 1024 px, three at 1280 px", and the §11
   test-matrix header row) with the Rubik widths and the owner decision, dated 2026-12-04.
+- [X] T017 CI `webkit-mobile` fails `tests/e2e/home.spec.ts` "header states: see-through only at
+  scroll 0 …": `settledHeader` waits only until the header background is more than 0.8 opaque,
+  which happens mid-way through the 250 ms CSS fade, then reads the text colour, still fading
+  (`rgb(16, 29, 16)` instead of ink `rgb(6, 20, 6)`). Test-only fix: in `settledHeader`, also wait
+  until the header's transitions have finished (e.g. poll until
+  `document.getElementById('site-header').getAnimations().length === 0`, or until the colour
+  equals the expected end colour), so every state is read after the fade. Do not change the
+  header CSS, the 250 ms duration or any assertion.
