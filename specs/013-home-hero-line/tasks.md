@@ -270,3 +270,34 @@ Two batches for the implementer, one at a time:
 
 MVP is Batch 1 plus T007: the new hero in place and its tests updated. The button test, the
 contrast measurement and the documents complete the feature.
+
+---
+
+## Phase 7: CI fixes after the first push (2026-12-04)
+
+- [X] T015 `pnpm run audit` fails in CI: `cross-spawn` 7.0.6 (through eslint, dev only) has a
+  critical and a high advisory (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh), patched from 7.1.0.
+  Update the lockfile so every `cross-spawn` resolves to 7.1.2 (within eslint's `^7.0.6` range;
+  e.g. `pnpm update cross-spawn`), with no other dependency change. `pnpm run audit` must pass
+  and `pnpm install --frozen-lockfile` must succeed.
+- [X] T016 CI `chromium-desktop` fails `tests/e2e/storefront-layout.spec.ts` "12-character category
+  names …": at 1024 px with two header category links, the ordinary Hebrew name "סלסלות קטנות" no
+  longer fits (cut with "…"). Likely cause: feature 012's switch to Rubik, which is wider than
+  Assistant, against the `max-w-[95px]` cap on the label in `src/components/shop/HeaderCategories.tsx`
+  (storefront.md header budget, 007 D20 / 011 FR-018). Measure the label widths with Rubik first.
+  If the 95 px cap is what cuts the name, raise it to the smallest whole value that shows both
+  ordinary samples ("סלסלות קטנות", "Small hearts") in full where the test expects, and update the
+  numbers in storefront.md (header budget, "about 80–88 px"). If the available half of the header
+  is what cuts it, stop and report (owner decision). The test stays as it is.
+  **Measured (2026-12-04)**: the cap is not the cause; the header half is. Rubik needs 91 px (he) /
+  87 px (en); the label gets 77 / 65 px at 1024 px with two links and 83 / 75 px at 1280 px with
+  three. **Owner decision (2026-12-04): accept the "…"** — at these widths an ordinary 12-character
+  name may be cut with an ellipsis; no change to the header. So, with no CSS or markup change:
+  (a) in `tests/e2e/storefront-layout.spec.ts` "12-character category names …" stop expecting the
+  ordinary names in full at 1024 px (two links) and 1280 px (three links); keep every other check
+  (44 px link target, `overflow: hidden`, `text-overflow: ellipsis`, the ring on the `<a>`, no
+  overlap, the logo centred); if a layout the header supports today shows both ordinary names in
+  full (measure, e.g. 1440 px with three links), keep one "shown in full" check there, otherwise
+  drop it; rename the test to match; (b) update `docs/design/storefront.md` (header budget text
+  around "about 80–88 px … tested: two category links at 1024 px, three at 1280 px", and the §11
+  test-matrix header row) with the Rubik widths and the owner decision, dated 2026-12-04.
