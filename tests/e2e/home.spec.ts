@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
+import sharp from 'sharp';
 import { expect, resetDb, sql, test } from './fixtures';
 import {
   burgerLines,
@@ -40,6 +41,7 @@ const SECTION_ORDER = [
   'home-banner-child',
   'home-band',
   'home-banner-shelf',
+  'home-about',
 ];
 
 const EXTRA_PIECES = 7;
@@ -67,13 +69,6 @@ function longHe(index: number): string {
 }
 function longEn(index: number): string {
   return `${String(index)}-Long-category-name-here`.slice(0, 12);
-}
-
-/** A 60-character shop name that contains a 25-letter word (spec edge case "long shop name"). */
-function longShopName(): string {
-  const name = 'Abcdefghijklmnopqrstuvwxy Knitted Toys And Wool Things For You Today'.slice(0, 60);
-  if (name.length !== 60) throw new Error('long shop name must have 60 characters');
-  return name;
 }
 
 test.beforeAll(async () => {
@@ -156,13 +151,6 @@ function message(locale: Locale, path: string): string {
   }
   if (typeof node !== 'string') throw new Error(`Message ${locale}:${path} is not a text`);
   return node;
-}
-
-async function shopName(locale: Locale): Promise<string> {
-  const [row] = await sql<{ he: string; en: string | null }[]>`
-    SELECT shop_name_he AS he, shop_name_en AS en FROM shop_settings WHERE id = 1`;
-  if (!row) throw new Error('No settings row');
-  return locale === 'en' && row.en !== null && row.en !== '' ? row.en : row.he;
 }
 
 async function setShopName(name: string | null): Promise<void> {
@@ -256,34 +244,6 @@ function inside(inner: Box, outer: Box): boolean {
   );
 }
 
-/**
- * Text elements and buttons over the hero photo, and the ones that are not inside a scrim band.
- * The two banners carry no dark layer since 2026-11-17 (owner decision), so they are not part of
- * this check; the banners are checked for no dark layer in their own test below.
- */
-async function bandReport(page: Page): Promise<{ checked: number; offenders: string[] }> {
-  return page.evaluate(() => {
-    const offenders: string[] = [];
-    let checked = 0;
-    for (const section of document.querySelectorAll('[data-hero]')) {
-      for (const el of section.querySelectorAll('*')) {
-        const ownText = [...el.childNodes].some(
-          (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
-        );
-        if (!ownText && !el.matches('a, button')) continue;
-        checked += 1;
-        const band = el.closest('[class*="scrim-band"]');
-        if (!band || !section.contains(band)) {
-          offenders.push(
-            `${section.getAttribute('data-testid') ?? '?'}: <${el.tagName.toLowerCase()}> ${el.textContent.trim().slice(0, 30)}`,
-          );
-        }
-      }
-    }
-    return { checked, offenders };
-  });
-}
-
 function trackItems(page: Page): Locator {
   return page.getByTestId('home-row-track').locator(':scope > li');
 }
@@ -323,7 +283,7 @@ test('the home-row category is featured and holds every sample', async () => {
 });
 
 for (const locale of LOCALES) {
-  test(`${locale}: sections in order, one h1 (the shop name), no chips or sort links`, async ({
+  test(`${locale}: sections in order, one h1 (the hero line, not the shop name), no chips or sort links`, async ({
     page,
   }) => {
     await page.goto(`/${locale}`);
@@ -332,9 +292,23 @@ for (const locale of LOCALES) {
       .evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
     expect(order).toEqual(SECTION_ORDER);
 
+    const title = message(locale, 'shop.home.hero.title');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('h1')).toHaveText(await shopName(locale));
+    await expect(page.locator('h1')).toHaveText(title);
     await expect(page.getByTestId('home-hero').locator('h1')).toHaveCount(1);
+
+    // 013 FR-003, US1 scenario 4: the hero line does not depend on the shop name; the name stays in
+    // the header logo and the footer.
+    try {
+      await setShopName('Some Other Name');
+      await page.goto(`/${locale}`);
+      await expect(page.getByTestId('home-hero').locator('h1')).toHaveText(title);
+      expect(await page.getByTestId('home-hero').innerText()).not.toContain('Some Other Name');
+      await expect(page.getByTestId('header-logo')).toHaveAttribute('alt', 'Some Other Name');
+      await expect(page.locator('footer')).toContainText('Some Other Name');
+    } finally {
+      await setShopName(null);
+    }
 
     const names = await categoryNames('featured');
     await expect(page.getByTestId('home-row').getByRole('heading', { level: 2 })).toHaveText(
@@ -402,7 +376,7 @@ for (const locale of LOCALES) {
     }
   });
 
-  test(`${locale}: the peach band link has the arrow icon and is at least 44 px tall; thin type`, async ({
+  test(`${locale}: the peach band link has the arrow icon and is at least 44 px tall; thin band type, bold hero line`, async ({
     page,
   }) => {
     await page.goto(`/${locale}`);
@@ -419,8 +393,58 @@ for (const locale of LOCALES) {
 
     const weight = (locator: Locator): Promise<string> =>
       locator.evaluate((el) => getComputedStyle(el).fontWeight);
-    expect(await weight(page.getByTestId('home-hero').locator('h1'))).toBe('300');
+    expect(await weight(page.getByTestId('home-hero').locator('h1'))).toBe('600');
     expect(await weight(page.getByTestId('home-band').locator('p'))).toBe('300');
+  });
+}
+
+// 012 US1 (contracts/home-about.md "Tests"): the "about the shop" block, last on the home page.
+for (const locale of LOCALES) {
+  test(`${locale}: the about block has its heading and two paragraphs, a link to About, one h1`, async ({
+    page,
+  }) => {
+    await page.goto(`/${locale}`);
+    const block = page.getByTestId('home-about');
+    await expect(block.locator('h2')).toHaveCount(1);
+    await expect(block.locator('h2')).toHaveText(message(locale, 'shop.home.about.heading'));
+    const paragraphs = block.locator('p');
+    await expect(paragraphs).toHaveCount(2);
+    await expect(paragraphs.nth(0)).toHaveText(message(locale, 'shop.home.about.p1'));
+    await expect(paragraphs.nth(1)).toHaveText(message(locale, 'shop.home.about.p2'));
+
+    const link = page.getByTestId('home-about-link');
+    await expect(link).toHaveAttribute('href', `/${locale}/pages/about`);
+    await expect(link).toHaveText(message(locale, 'shop.home.about.link'));
+    await expect(link.locator(`svg path[d="${ARROW_PATH}"]`)).toHaveCount(1);
+    expect((await box(link)).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('h1')).toHaveCount(1);
+  });
+
+  test(`${locale}: the about block does not scroll sideways and reads ${locale === 'he' ? 'right to left' : 'left to right'}`, async ({
+    page,
+  }) => {
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/${locale}`);
+      expect(await noSideScroll(page), `${String(width)} px: sideways scroll`).toBeLessThanOrEqual(
+        0,
+      );
+      const gutters = 2 * 16;
+      for (const text of [
+        page.getByTestId('home-about').locator('h2'),
+        ...(await page.getByTestId('home-about').locator('p').all()),
+      ]) {
+        expect((await box(text)).width, `${String(width)} px: column`).toBeLessThanOrEqual(
+          width - gutters,
+        );
+        const style = await text.evaluate((el) => {
+          const css = getComputedStyle(el);
+          return { direction: css.direction, align: css.textAlign };
+        });
+        expect(style.direction).toBe(locale === 'he' ? 'rtl' : 'ltr');
+        expect(style.align).toBe('start');
+      }
+    }
   });
 }
 
@@ -440,36 +464,106 @@ test('no "sold out" text and no account icon or link on the home page, a card an
   }
 });
 
-// ---------------------------------------------------------------- hero name centred
+// ---------------------------------------------------------------- hero copy place
 
-test('the hero shop name is centred, on phones and on computers (owner fix 2026-11-17)', async ({
+/** Resolves `var(--header-h)` to pixels (no style attribute stays in the page). */
+async function headerHeight(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.className = 'absolute invisible';
+    document.body.append(probe);
+    probe.style.height = 'var(--header-h)';
+    const h = probe.getBoundingClientRect().height;
+    probe.remove();
+    return h;
+  });
+}
+
+/** Where the text of an element sits (a Range over its contents). */
+async function textBox(locator: Locator): Promise<{ x: number; width: number }> {
+  return locator.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    return { x: r.x, width: r.width };
+  });
+}
+
+test('the hero line is centred at the bottom on phones, with the button 24 px above the bottom (013)', async ({
   page,
 }) => {
   for (const locale of LOCALES) {
-    for (const width of [375, 1280]) {
-      const label = `${locale} at ${String(width)} px`;
-      await page.setViewportSize({ width, height: 800 });
+    const label = `${locale} at 375 px`;
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(`/${locale}`);
+    const h1 = page.getByTestId('home-hero').locator('h1');
+    await expect(h1, label).toBeVisible();
+    expect(await h1.evaluate((el) => getComputedStyle(el).textAlign), `${label}: text-align`).toBe(
+      'center',
+    );
+    const hero = await box(page.getByTestId('home-hero'));
+    const text = await textBox(h1);
+    expect(text.width, `${label}: the h1 text has a box`).toBeGreaterThan(0);
+    expect(
+      Math.abs(text.x + text.width / 2 - (hero.x + hero.width / 2)),
+      `${label}: the h1 text is centred in the hero`,
+    ).toBeLessThanOrEqual(2);
+    const button = await box(page.getByTestId('home-hero-button'));
+    expect(
+      Math.abs(hero.y + hero.height - (button.y + button.height) - 24),
+      `${label}: the button ends 24 px above the hero's bottom`,
+    ).toBeLessThanOrEqual(2);
+  }
+});
+
+test('the hero button is on the first screen on a phone and on a computer (013 SC-001)', async ({
+  page,
+}) => {
+  for (const locale of LOCALES) {
+    for (const [width, height] of [
+      [375, 667],
+      [1280, 720],
+    ] as const) {
+      const label = `${locale} at ${String(width)}x${String(height)}`;
+      await page.setViewportSize({ width, height });
       await page.goto(`/${locale}`);
-      const h1 = page.getByTestId('home-hero').locator('h1');
-      await expect(h1, label).toBeVisible();
-      expect(
-        await h1.evaluate((el) => getComputedStyle(el).textAlign),
-        `${label}: text-align`,
-      ).toBe('center');
+      expect(await page.evaluate(() => window.scrollY), `${label}: scroll`).toBe(0);
+      const button = await box(page.getByTestId('home-hero-button'));
+      expect(button.y + button.height, `${label}: button bottom`).toBeLessThanOrEqual(height);
+    }
+  }
+});
+
+test('from 640 px the hero line sits top left in both languages, the button under it (013)', async ({
+  page,
+}) => {
+  for (const locale of LOCALES) {
+    for (const width of [640, 1280, 1920]) {
+      const label = `${locale} at ${String(width)} px`;
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${locale}`);
+      const headerH = await headerHeight(page);
       const hero = await box(page.getByTestId('home-hero'));
-      // The h1 is a full-width block, so its box is centred either way: measure where the text
-      // itself sits (a Range over the text, midpoint against the hero's midpoint).
-      const text = await h1.evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const r = range.getBoundingClientRect();
-        return { x: r.x, width: r.width };
-      });
-      expect(text.width, `${label}: the h1 text has a box`).toBeGreaterThan(0);
+      const copy = await box(page.getByTestId('home-hero-copy'));
+      expect(Math.abs(copy.x - hero.x - 40), `${label}: 40 px from the left`).toBeLessThanOrEqual(
+        1,
+      );
       expect(
-        Math.abs(text.x + text.width / 2 - (hero.x + hero.width / 2)),
-        `${label}: the h1 text is centred in the hero`,
+        Math.abs(copy.y - hero.y - (headerH + 18)),
+        `${label}: top below the header`,
       ).toBeLessThanOrEqual(2);
+      const text = await textBox(page.getByTestId('home-hero').locator('h1'));
+      expect(Math.abs(text.x - copy.x), `${label}: h1 text at the copy's left`).toBeLessThanOrEqual(
+        2,
+      );
+      const h1 = await box(page.getByTestId('home-hero').locator('h1'));
+      const button = await box(page.getByTestId('home-hero-button'));
+      expect(
+        Math.abs(button.x - copy.x),
+        `${label}: button at the copy's left`,
+      ).toBeLessThanOrEqual(2);
+      expect(button.y, `${label}: button below the h1`).toBeGreaterThanOrEqual(h1.y + h1.height);
     }
   }
 });
@@ -882,7 +976,7 @@ test('at 900 px (menu button) and 1024 px (full row) with a 60-character shop na
 
 type HeaderState = { bg: string; color: string; blur: string };
 
-/** Waits for the 250 ms transition to settle on a state, then returns it. */
+/** Waits for the 250 ms transition to settle and finish on a state, then returns it. */
 async function settledHeader(
   page: Page,
   y: number,
@@ -899,6 +993,14 @@ async function settledHeader(
       { message: `${label}: header settles ${want}`, timeout: 3000 },
     )
     .toBe(true);
+  // The alpha condition is met mid-fade; wait for the colour and blur transitions to finish too.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => document.getElementById('site-header')?.getAnimations().length ?? 0),
+      { message: `${label}: header transitions finish`, timeout: 3000 },
+    )
+    .toBe(0);
   return { ...(await headerLook(page)), blur: await headerBlur(page) };
 }
 
@@ -1150,77 +1252,88 @@ test('phone: the hero download is a phone variant under 200 KB (SC-005)', async 
 });
 
 for (const locale of LOCALES) {
-  test(`${locale}: text over the hero sits inside scrim bands, and the banners have no dark layer, at 320, 375 and 1280 px, also with a 60-character shop name`, async ({
+  test(`${locale}: the hero has only the top strip as a dark band, a soft shadow behind its copy, and the banners have no dark layer, at 320, 375 and 1280 px`, async ({
     page,
   }, testInfo) => {
     const desktop = testInfo.project.name === 'chromium-desktop';
     const widths = desktop ? [320, 375, 1280] : [320, 375];
-    try {
-      for (const name of [null, longShopName()]) {
-        await setShopName(name);
-        for (const width of widths) {
-          await page.setViewportSize({ width, height: 900 });
-          await page.goto(`/${locale}`);
-          const label = `${locale} ${String(width)} px ${name === null ? 'seeded name' : '60-character name'}`;
-          const report = await bandReport(page);
-          expect(report.checked, `${label}: found text over the hero photo`).toBeGreaterThan(0);
-          expect(report.offenders, label).toEqual([]);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${locale}`);
+      const label = `${locale} ${String(width)} px`;
+      const hero = page.getByTestId('home-hero');
+      const bands = hero.locator('[class*="scrim-band"]');
+      await expect(bands, `${label}: one band in the hero`).toHaveCount(1);
+      await expect(bands, `${label}: it is the top strip`).toHaveClass(/scrim-band-top/);
 
-          // The banners carry no dark layer: no scrim-band class anywhere in them, a transparent
-          // copy box and no pseudo-element feather (owner decision 2026-11-17).
-          for (const id of ['home-banner-child', 'home-banner-shelf']) {
-            const section = page.getByTestId(id);
-            await expect(section.locator('[class*="scrim-band"]'), `${label} ${id}`).toHaveCount(0);
-            const copy = section.locator('.banner-copy');
-            await expect(copy, `${label} ${id}: copy box`).toHaveCount(1);
-            const look = await copy.evaluate((el) => ({
-              bg: getComputedStyle(el).backgroundColor,
-              image: getComputedStyle(el).backgroundImage,
-              after: getComputedStyle(el, '::after').content,
-            }));
-            expect(look.bg, `${label} ${id}: transparent copy box`).toBe(TRANSPARENT);
-            expect(look.image, `${label} ${id}: no gradient`).toBe('none');
-            expect(look.after, `${label} ${id}: no feather`).toBe('none');
-          }
+      const shadow = await page.getByTestId('home-hero-copy').evaluate((el) => {
+        const s = getComputedStyle(el, '::before');
+        return { bg: s.backgroundColor, filter: s.filter };
+      });
+      expect(shadow.bg, `${label}: shadow colour`).toBe(
+        width < 640 ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.3)',
+      );
+      expect(shadow.filter, `${label}: shadow blur`).toContain('blur');
 
-          if (width === 1280) {
-            // The copy box sits in the reading-start half: right in Hebrew, left in English.
-            for (const id of ['home-banner-child', 'home-banner-shelf']) {
-              const banner = await box(page.getByTestId(id));
-              const band = await box(page.getByTestId(id).locator('.banner-copy'));
-              const bannerMid = banner.x + banner.width / 2;
-              // The whole copy box lies in the half (1 px tolerance for rounding).
-              if (locale === 'he')
-                expect(band.x, `${label} ${id}`).toBeGreaterThanOrEqual(bannerMid - 1);
-              else expect(band.x + band.width, `${label} ${id}`).toBeLessThanOrEqual(bannerMid + 1);
-            }
-          }
+      if (width === 375) {
+        // The shadow hugs the text on phones (owner decision): the copy box is narrower than the
+        // hero at 500 px as well.
+        await page.setViewportSize({ width: 500, height: 900 });
+        const heroBox = await box(hero);
+        const copyBox = await box(page.getByTestId('home-hero-copy'));
+        expect(copyBox.width, `${label}: copy box narrower than the hero at 500 px`).toBeLessThan(
+          heroBox.width,
+        );
+        await page.setViewportSize({ width, height: 900 });
+      }
+
+      // The banners carry no dark layer: no scrim-band class anywhere in them, a transparent
+      // copy box and no pseudo-element feather (owner decision 2026-11-17).
+      for (const id of ['home-banner-child', 'home-banner-shelf']) {
+        const section = page.getByTestId(id);
+        await expect(section.locator('[class*="scrim-band"]'), `${label} ${id}`).toHaveCount(0);
+        const copy = section.locator('.banner-copy');
+        await expect(copy, `${label} ${id}: copy box`).toHaveCount(1);
+        const look = await copy.evaluate((el) => ({
+          bg: getComputedStyle(el).backgroundColor,
+          image: getComputedStyle(el).backgroundImage,
+          after: getComputedStyle(el, '::after').content,
+        }));
+        expect(look.bg, `${label} ${id}: transparent copy box`).toBe(TRANSPARENT);
+        expect(look.image, `${label} ${id}: no gradient`).toBe('none');
+        expect(look.after, `${label} ${id}: no feather`).toBe('none');
+      }
+
+      if (width === 1280) {
+        // The copy box sits in the reading-start half: right in Hebrew, left in English.
+        for (const id of ['home-banner-child', 'home-banner-shelf']) {
+          const banner = await box(page.getByTestId(id));
+          const band = await box(page.getByTestId(id).locator('.banner-copy'));
+          const bannerMid = banner.x + banner.width / 2;
+          // The whole copy box lies in the half (1 px tolerance for rounding).
+          if (locale === 'he')
+            expect(band.x, `${label} ${id}`).toBeGreaterThanOrEqual(bannerMid - 1);
+          else expect(band.x + band.width, `${label} ${id}`).toBeLessThanOrEqual(bannerMid + 1);
         }
       }
-    } finally {
-      await setShopName(null);
     }
   });
 
-  test(`${locale}: no sideways scroll at 320 px, also with a 60-character shop name (h1 stays in the hero)`, async ({
+  test(`${locale}: no sideways scroll at 320 px, the hero copy stays in the hero`, async ({
     page,
   }) => {
-    try {
-      for (const name of [null, longShopName()]) {
-        await setShopName(name);
-        await page.setViewportSize({ width: 320, height: 700 });
-        await page.goto(`/${locale}`);
-        const label = `${locale} ${name === null ? 'seeded name' : '60-character name'}`;
-        expect(await noSideScroll(page), `${label}: sideways scroll`).toBeLessThanOrEqual(0);
-        if (name !== null) {
-          const h1 = await box(page.getByTestId('home-hero').locator('h1'));
-          const hero = await box(page.getByTestId('home-hero'));
-          expect(inside(h1, hero), `${label}: h1 inside the hero`).toBe(true);
-        }
-      }
-    } finally {
-      await setShopName(null);
-    }
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto(`/${locale}`);
+    expect(await noSideScroll(page), `${locale}: sideways scroll`).toBeLessThanOrEqual(0);
+    const copy = await box(page.getByTestId('home-hero-copy'));
+    const hero = await box(page.getByTestId('home-hero'));
+    expect(inside(copy, hero), `${locale}: copy box inside the hero`).toBe(true);
+    // The shadow does not darken the section below: the hero clips it (checked at 375 px).
+    await page.setViewportSize({ width: 375, height: 700 });
+    const overflow = await page
+      .getByTestId('home-hero')
+      .evaluate((el) => getComputedStyle(el).overflow);
+    expect(['clip', 'hidden']).toContain(overflow);
   });
 }
 
@@ -1410,9 +1523,19 @@ test('with no home-row category the row is absent and the rest of the page stays
     for (const locale of LOCALES) {
       await page.goto(`/${locale}`);
       await expect(page.getByTestId('home-row')).toHaveCount(0);
-      for (const id of ['home-hero', 'home-banner-child', 'home-band', 'home-banner-shelf']) {
+      for (const id of [
+        'home-hero',
+        'home-banner-child',
+        'home-band',
+        'home-banner-shelf',
+        'home-about',
+      ]) {
         await expect(page.getByTestId(id), id).toBeVisible();
       }
+      const order = await page
+        .locator('[data-full-bleed] > [data-testid]')
+        .evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
+      expect(order.at(-1), `${locale}: the block stays last`).toBe('home-about');
     }
   } finally {
     await sql`UPDATE shop_settings SET home_category_id = ${featuredId} WHERE id = 1`;
@@ -1421,7 +1544,7 @@ test('with no home-row category the row is absent and the rest of the page stays
 
 // 007 Phase D gate (tasks.md T074; FR-010, FR-042, research D20): the hero has no tagline, and its
 // top band's strong stop ends where the header ends. Fails until T079.
-test('at scroll 0 the hero has no paragraph, the h1 is the shop name, and the header ends within the top band strong stop', async ({
+test('at scroll 0 the hero has no paragraph, and the header ends within the top band strong stop', async ({
   page,
 }, testInfo) => {
   skipUnlessProject(testInfo, ['chromium-mobile']);
@@ -1433,7 +1556,7 @@ test('at scroll 0 the hero has no paragraph, the h1 is the shop name, and the he
       const hero = page.getByTestId('home-hero');
       await expect(hero, label).toBeVisible();
       await expect(hero.locator('p'), `${label}: no <p> in the hero`).toHaveCount(0);
-      await expect(hero.locator('h1'), label).toHaveText(await shopName(locale));
+      await expect(hero.locator('h1'), label).toHaveText(message(locale, 'shop.home.hero.title'));
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
       const measured = await page.evaluate(() => {
@@ -1467,3 +1590,100 @@ test('at scroll 0 the hero has no paragraph, the h1 is the shop name, and the he
     }
   }
 });
+
+// ---------------------------------------------------------------- hero button (013 US2)
+
+for (const locale of LOCALES) {
+  test(`${locale}: the hero button leads to All pieces by click and by keyboard, 44 px tall, with a white focus ring`, async ({
+    page,
+  }) => {
+    await page.goto(`/${locale}`);
+    const button = page.getByTestId('home-hero-button');
+    await expect(button).toHaveText(message(locale, 'shop.home.hero.button'));
+    await expect(button).toHaveAttribute('href', `/${locale}/shop`);
+    expect((await box(button)).height).toBeGreaterThanOrEqual(44);
+    await button.click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/shop$`));
+
+    await page.goto(`/${locale}`);
+    await hydrated(page, 'cart-link');
+    // Reach it with Tab (the header links come first).
+    let reached = false;
+    for (let i = 0; i < 60 && !reached; i += 1) {
+      await page.keyboard.press('Tab');
+      reached = await page.evaluate(
+        () => document.activeElement?.getAttribute('data-testid') === 'home-hero-button',
+      );
+    }
+    expect(reached, 'Tab reaches the hero button').toBe(true);
+    // The button's colour transition (150 ms) fades the ring in from ink: wait for white.
+    await expect(button, 'focus ring colour').toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+    const ringStyle = await button.evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(ringStyle, 'focus ring is drawn').not.toBe('none');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/${locale}/shop$`));
+  });
+}
+
+// ---------------------------------------------------------------- hero contrast (013 US3, D5)
+
+/** WCAG relative luminance of an 8-bit sRGB pixel. */
+function luminance(r: number, g: number, b: number): number {
+  const lin = (c: number): number => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+for (const locale of LOCALES) {
+  test(`${locale}: white hero line has at least 3:1 against the brightest photo point under it from 900 px (narrower widths measured only)`, async ({
+    page,
+  }, testInfo) => {
+    skipUnlessProject(testInfo, ['chromium-desktop']);
+    test.setTimeout(180_000);
+    const values: string[] = [];
+    const failures: string[] = [];
+    for (const width of [320, 375, 640, 900, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${locale}`);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const img = page.getByTestId('home-hero').locator('img');
+      await expect
+        .poll(() =>
+          img.evaluate(
+            (el: HTMLImageElement) => el.currentSrc !== '' && el.complete && el.naturalWidth > 0,
+          ),
+        )
+        .toBe(true);
+      await img.evaluate((el: HTMLImageElement) => el.decode());
+      const h1 = page.getByTestId('home-hero').locator('h1');
+      // Hide the text itself (and its own shadow): only the photo and the copy's soft shadow stay.
+      await h1.evaluate((el) => {
+        el.style.color = 'transparent';
+        el.style.textShadow = 'none';
+      });
+      await nextFrames(page);
+      const { data } = await sharp(await h1.screenshot())
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      let max = 0;
+      for (let i = 0; i + 2 < data.length; i += 3) {
+        const l = luminance(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
+        if (l > max) max = l;
+      }
+      const ratio = 1.05 / (max + 0.05);
+      values.push(`${String(width)} px: ${ratio.toFixed(2)}`);
+      // Accepted owner exception (spec Clarifications 2026-12-04): under 3:1 was measured at 320,
+      // 375 and 640 px and the owner kept the look. Those widths are measured and attached only.
+      if (width >= 900 && ratio < 3) failures.push(`${String(width)} px: ${ratio.toFixed(2)}`);
+    }
+    await testInfo.attach(`contrast-${locale}`, {
+      body: values.join('\n'),
+      contentType: 'text/plain',
+    });
+    console.log(`contrast ${locale}: ${values.join(' | ')}`);
+    expect(failures, `below 3:1 (all values: ${values.join(', ')})`).toEqual([]);
+  });
+}

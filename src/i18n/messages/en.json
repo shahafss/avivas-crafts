@@ -68,8 +68,23 @@
     "menuClose": "Close menu"
   },
   "shop": {
+    "meta": {
+      "homeTitle": "Handmade crocheted dolls and more",
+      "description": {
+        "home": "Handmade crocheted dolls and other yarn pieces by Aviva Shmuel from Netanya, Israel: soft dolls, bears, bunnies and more, made especially for you.",
+        "allPieces": "Every crocheted doll, animal and other piece in the shop in one place, with prices and by category. Choose one and I'll crochet it by hand, especially for you.",
+        "category": "{category}: handmade crocheted pieces by Aviva Shmuel. Each one is crocheted especially for you and shipped across Israel.",
+        "about": "I'm Aviva Shmuel from Netanya, a grandmother of four from a family of seamstresses and knitters. Read how I make yarn dolls and other crocheted pieces by hand.",
+        "contact": "A question about a crocheted doll or another piece, an order or delivery? Write to me through the form, by email or by phone. My business details are here too.",
+        "privacy": "The shop's privacy policy: what data is collected when you order, why, how long it is kept, who receives it, and your rights.",
+        "terms": "Terms of use and sale: who the seller is, made-to-order pieces, prices, payment methods, delivery and pickup.",
+        "cookies": "Cookie policy: what the site stores on your device, what each item is for and how long it stays.",
+        "shippingReturns": "Delivery and pickup, preparation times, cancelling an order under the Consumer Protection Law, cancellation fees, refunds and faulty items.",
+        "accessibility": "The site's accessibility statement: the standard the site is built to, what was done so that everyone can order, and how to report a problem."
+      }
+    },
     "catalog": {
-      "intro": "I knit or crochet every piece here by hand, after you order.",
+      "intro": "I knit or crochet every piece here by hand, especially for you.",
       "sortLabel": "Sort",
       "sort": {
         "newest": "Newest",
@@ -107,7 +122,7 @@
       "payOnlineAlt": "Or pay me directly: details at checkout",
       "payOffline": "Pay me directly: details at checkout",
       "shippingTitle": "Shipping and pickup",
-      "shippingText": "I make every piece after you order, then ship it to you or hold it for pickup.",
+      "shippingText": "I make every piece especially for you, then ship it to you or hold it for pickup.",
       "returnsTitle": "Cancellations and returns",
       "returnsText": "The cancellation and return rules are on the shipping and returns page.",
       "readMore": "Go to shipping and returns",
@@ -155,6 +170,8 @@
         "next": "Next"
       },
       "hero": {
+        "title": "Handmade crocheted dolls and more",
+        "button": "See all pieces",
         "alt": "Crocheted dolls and animals, balls of wool and needles on a work table, and a woman knitting by the window"
       },
       "bannerChild": {
@@ -172,6 +189,12 @@
       "band": {
         "sentence": "I crochet every piece myself, with patience and love, especially for you.",
         "link": "Shop now"
+      },
+      "about": {
+        "heading": "Handmade crocheted dolls and more by Aviva Shmuel",
+        "p1": "Nice to meet you. I'm Aviva Shmuel, a grandmother of four from Netanya, Israel, from a family of seamstresses and knitters. Here you'll find what I make myself: mostly crocheted dolls and animals (bears, bunnies, monkeys and more), along with other crocheted pieces. Each one is handmade, stitch by stitch, with patience and attention to small details.",
+        "p2": "I crochet every piece especially for you, and each has its own character. My yarn dolls are soft, cuddly and made to be played with, and every piece makes a special gift for a birthday, a holiday, or just to make someone you love smile. I ship across Israel, and you're welcome to write to me with any question.",
+        "link": "More about me and my story"
       }
     },
     "allPieces": {

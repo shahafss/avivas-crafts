@@ -18,7 +18,7 @@
 >
 > **Amended 2026-11-16 by `007-storefront-redesign`**: the whole look is replaced by the Shopify-like
 > direction the owner approved on 2026-11-16 (white page, near-black green text, sage and dark
-> green buttons, peach band, mint footer, Assistant font, full-width photos on the home page,
+> green buttons, peach band, mint footer, Rubik font, full-width photos on the home page,
 > square product photos). New tokens and type ([§3](#3-tokens)), the page frame and the header
 > states ([§4](#4-global-layout-and-direction-rtlltr)), three new icons ([§5](#5-icons)), square
 > photos and the home photos ([§6](#6-images)), updated components and the new `HomePhoto`,
@@ -33,6 +33,15 @@
 > [§4](#4-global-layout-and-direction-rtlltr) (page frame, "The logo"), [§6](#6-images) (Brand
 > assets), [§7.18](#718-shopheader-server-shell--two-islands) (brand), [§14](#14-decisions-and-open-points)
 > (entry 15). New text cites `specs/009-header-logo-wordmark/` (`research.md` D1–D9, `contracts/`).
+
+> **Amended 2026-11-29 by `012-search-visibility`**: the home page ends with a new text block about
+> the shop (new [§7.35](#735-shophomeabout-server)); "All pieces" and Contact show the breadcrumb
+> trail, and every page that shows it also states it for search engines
+> ([§7.7](#77-uibreadcrumbs-server)). Changed: [§1](#1-brief) (home page line),
+> [§3.3](#33-space-size-radius-shadow-scrims), [§6](#6-images) (Brand assets), §7.7, new §7.35,
+> [§8.1](#81-home-locale), §8.9, §8.10, [§8.14](#814-all-pieces-localeshop),
+> [§11](#11-verification), [§14](#14-decisions-and-open-points) (entry 17). New text cites
+> `specs/012-search-visibility/` (`research.md` R1–R13, `contracts/`).
 
 **Feature**: `001-online-crafts-shop` · **Status**: Approved by the user (2026-11-08); amended after plan-review rounds 1–2 the same day; look replaced 2026-11-16 (007) ·
 **Visual authority** (since 2026-11-16): the approved home page example
@@ -77,7 +86,7 @@ screens (`src/app/admin/**`, `src/components/admin/**`) in [§12](#12-admin-area
 
 - **The Shopify look the owner chose** (her own Shopify shop, "Horizon" theme, "Balance" style;
   approved 2026-11-16): a white page, near-black green text, soft sage buttons with dark text, a
-  dark green main action button, a peach band, a mint green footer, Assistant for all text, full-width
+  dark green main action button, a peach band, a mint green footer, Rubik for all text, full-width
   photos on the home page and square product photos with softly rounded corners (8 px, 011). It stays warm through
   Aviva's first-person voice, her own photos and the warm photos on the home page; it must not feel
   like a childish toy store or a cold luxury boutique.
@@ -89,9 +98,9 @@ screens (`src/app/admin/**`, `src/components/admin/**`) in [§12](#12-admin-area
   `photo` well with 8 px corners; the product page is one such card (16 px radius) holding the
   gallery and the details (011). Shadows: the soft card shadow on product cards and the product
   page card, and `shadow-float` on floating surfaces (menu drawer, consent sheet, dialogs).
-- **Home page**: hero photo with the shop name → swipeable row of "Featured" pieces → child photo
-  banner → peach statement band with a "shop now" link → shelf photo banner → footer
-  ([§8.1](#81-home-locale)).
+- **Home page**: hero photo with one search line and a button (013) → swipeable row of "Featured" pieces → child photo
+  banner → peach statement band with a "shop now" link → shelf photo banner → about-the-shop
+  text block → footer ([§8.1](#81-home-locale)).
 - **Focal moment on the product page**: the peach "made just for you" note. It is the page's one
   highlight, beside the `forest` add-to-cart button.
 - **Authored motion moment**: the add-to-cart confirmation (button label swaps to "Added" with a
@@ -132,10 +141,10 @@ screens (`src/app/admin/**`, `src/components/admin/**`) in [§12](#12-admin-area
 | Strict nonce CSP, `style-src 'self' 'nonce-…'` | **No `style` attribute and no `style` prop anywhere.** Dynamic visuals use classes, data attributes (`data-state`, `aria-*` selectors), `<progress>`/`<meter>`, or SVG presentation attributes. Lint bans the `style` prop (T002).                                                                                                                                                                                                                                                                                                                      |
 | Images                                         | Plain `<img>` with hand-written `srcset` (`-400.webp 400w, -800.webp 800w, -1600.webp 1600w`), a `sizes` value from [§6](#6-images), `width`/`height` (or an aspect-ratio box) so nothing shifts, `decoding="async"`. **Never `next/image`.** The three home photos are served as a hand-written `<picture>` (a `(min-width: 640px)` wide `<source>` with 800/1200/1600/2000 px WebP, and a phone `<img>` with 400/565 px portrait crops), made by `pnpm photos:home` into `public/site-photos/` ([§6](#6-images), [§7.27](#727-shophomephoto-server)). |
 | Tailwind 4, logical properties only            | `ms-* me-* ps-* pe-* start-* end-* text-start text-end rounded-s-* rounded-e-* border-s border-e`. Physical utilities (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, `rounded-l/r-`, `border-l/r`) are lint errors (T002), and physical CSS properties in `.css` files fail `pnpm check:css`. Direction-dependent icons flip with the `rtl:` variant.                                                                                                                                                                       |
-| Fonts                                          | **Assistant** only (variable, one file per subset, so every weight 200–800 is available), self-hosted with `next/font/google` at build time (no runtime request, `font-src 'self'` unchanged), subsets `hebrew` + `latin`, `display: 'swap'`, exposed as `--font-assistant`; `--font-sans` points to it. No other font (Heebo is removed).                                                                                                                                                                                                              |
+| Fonts                                          | **Rubik** only (variable, one file per subset, so every weight 300–900 is available), self-hosted with `next/font/google` at build time (no runtime request, `font-src 'self'` unchanged), subsets `hebrew` + `latin`, `display: 'swap'`, exposed as `--font-rubik`; `--font-sans` points to it. No other font (Heebo and Assistant are removed).                                                                                                                                                                                                              |
 | Scripts                                        | No third-party scripts, widgets, embeds, icon fonts or CDNs. Icons are authored inline SVG ([§5](#5-icons)).                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | JS budget                                      | Storefront first-load JS ≤ 150 KB gzipped on every public page; the checkout page ≤ 155 KB (user decision 2026-11-09); the product page ≤ 152 KB, and 157 KB with the cart drawer opened (owner answer 2026-11-17) (checked by `tests/e2e/bundle-size.spec.ts`, T087; extended in T131). Server Components by default; client islands only as listed in [§10](#10-performance-budget).                                                                                                                                                                                                                                                               |
-| Accessibility                                  | WCAG 2.1 AA (IS 5568) in RTL and LTR: contrast ([§3.1](#31-colour)), 44×44 px touch targets, visible focus, labelled controls, logical reading and focus order in both directions, `prefers-reduced-motion` respected ([§3.5](#35-motion)); text over photos is readable by construction ([§3.3](#33-space-size-radius-shadow-scrims)).                                                                                                                                                                                                                 |
+| Accessibility                                  | WCAG 2.1 AA (IS 5568) in RTL and LTR: contrast ([§3.1](#31-colour)), 44×44 px touch targets, visible focus, labelled controls, logical reading and focus order in both directions, `prefers-reduced-motion` respected ([§3.5](#35-motion)); text over photos is readable by construction behind the header (the blended strip); on the hero copy and the banners it is measured, with accepted owner exceptions ([§3.3](#33-space-size-radius-shadow-scrims)).                                                                                                                                                                                                                 |
 | Dependencies                                   | **None added.** The design needs no new package, font or service (constitution V). Zoom, popovers and dialogs use native `<dialog>`, the `popover` attribute and CSS scroll-snap; the header over the hero and the swipeable row are CSS ([§4](#header-states), [§7.32](#732-shophomerow-and-shoprowarrows)).                                                                                                                                                                                                                                           |
 
 ---
@@ -167,7 +176,7 @@ borders). No example shade had to change.
 | `peach`        | `#F7E5D7` | statement band, made-to-order note (the one highlight, FR-020)                                                                                                       | ink 15.4, ink-2 7.2                                                                              |
 | `mint`         | `#A3D9A5` | footer                                                                                                                                                               | ink 11.7, ink-2 5.5                                                                              |
 | `alert`        | `#A32018` | errors and "not available" only                                                                                                                                      | 7.6 paper, 6.7 photo, 6.2 peach, 5.6 sage                                                        |
-| `on-photo`     | `#FFFFFF` | text and icons over photos: under a scrim on the hero, straight on the photo in the two banners, an accepted exception ([§3.3](#33-space-size-radius-shadow-scrims)) | 3.0 or better under `--scrim-large`, 4.6 or better under `--scrim-text`; banners: not guaranteed |
+| `on-photo`     | `#FFFFFF` | text and icons over photos: behind the soft shadow of the hero copy, under the blended strip behind the header, straight on the photo in the two banners (accepted exception, [§3.3](#33-space-size-radius-shadow-scrims)) | hero copy: 3.0 or better measured on the real photo from 900 px; the phone heading and the narrow widths are accepted owner exceptions ([§3.3](#33-space-size-radius-shadow-scrims)); 4.6 or better under `--scrim-text`; banners: not guaranteed |
 
 Rules:
 
@@ -184,25 +193,27 @@ Rules:
 - Text selection: `::selection { background: sage; color: ink }`. Caret: `caret-color: ink`.
 - Focus ring: 3 px `ink` outline, offset 3 px (the global `:focus-visible`); inside photo sections
   it is `on-photo` (white); in the header it is `currentColor`, so it follows the header's own
-  colour (white over the photo, `ink` on the white bar) The search field is the one exception: its
+  colour (white over the photo, `ink` on the white bar). The white `on-photo` ring in photo
+  sections (the home hero and the banners) is an accepted owner exception (2026-12-03): it is not
+  guaranteed 3:1 against every photo pixel around it. The search field is the one exception: its
   focus ring is the inset `forest` ring on the round field ([§7.33](#733-shopheadersearch-server)).
 - **Removed names**: `ground`, `panel`, `sun`, `sun-hover`, `sun-soft`, `sun-ink`, `rose`,
   `rose-ink`. Tailwind's `--color-*: initial` already drops every colour not listed, so an old
   class name would silently produce nothing; `tests/unit/design-tokens.test.ts` fails when any
-  removed name is still used in `src/`, and recomputes the contrast table above (and the two scrim
-  strengths) from the values in `globals.css`, so a later shade change cannot quietly break AA.
+  removed name is still used in `src/`, and recomputes the contrast table above (and the `--scrim-text`
+  strength) from the values in `globals.css`, so a later shade change cannot quietly break AA.
   `peach` changed meaning (it was the footer; it is now the band and the note).
 
-### 3.2 Typography (Assistant)
+### 3.2 Typography (Rubik)
 
-All text is Assistant (variable; [§2](#2-implementation-constraints-binding-from-planmd)). Weights
-used: 300 (hero shop name and band sentence, thin as in the Shopify shop, owner answer Q2), 400
-body, 600 buttons, 700 titles and brand, 800 banner headings (007 D2, D11).
+All text is Rubik (variable; [§2](#2-implementation-constraints-binding-from-planmd)). Weights
+used: 300 (band sentence, thin as in the Shopify shop, owner answer Q2; the hero line is 600 since 013), 400
+body, 600 buttons and the hero line, 700 titles and brand, 800 banner headings (007 D2, D11).
 
 | Role                                                                  | Size / line height (mobile → ≥ 900 px) | Weight  | Tracking     |
 | --------------------------------------------------------------------- | -------------------------------------- | ------- | ------------ |
-| Hero shop name (h1 on the home page)                                  | `clamp(56px, 12vw, 128px)` / 0.95      | 300     | −0.02em      |
-| "All pieces" intro line (`shop.catalog.intro`; no longer on the hero) | 24 / 1.3                               | 400     | 0            |
+| Hero line (h1 on the home page, 013)                                  | 20 / 1.2 → 34 / 1.2 from 640 px        | 600     | 0            |
+| "All pieces" intro line (`shop.catalog.intro`; not on the hero)       | 24 / 1.3                               | 400     | 0            |
 | Banner heading (h2 on a photo)                                        | `clamp(40px, 6.4vw, 76px)` / 1.0       | 800     | −0.02em      |
 | Banner line (on a photo)                                              | 24 / 1.35                              | 400     | 0            |
 | Band sentence (peach)                                                 | `clamp(28px, 4.4vw, 52px)` / 1.2       | 300     | 0            |
@@ -222,15 +233,18 @@ body, 600 buttons, 700 titles and brand, 800 banner headings (007 D2, D11).
 - Every price, quantity, order number and count uses `tabular-nums` (`.tnum` utility).
 - Body measure ≤ 65ch (description, prose, notes). Headings use `text-wrap: balance`.
 - Form inputs are 16 px so iOS does not zoom on focus.
-- The hero line and the banner lines are 24 px regular on purpose: that is "large text" (WCAG), so
-  they pass AA under the lighter scrim ([§3.3](#33-space-size-radius-shadow-scrims)).
+- The banner lines are 24 px regular on purpose: that is "large text" (WCAG), but the banners have
+  no dark layer, so their contrast is an accepted exception ([§3.3](#33-space-size-radius-shadow-scrims)).
+  The hero line is 20 / 34 px at weight 600 (013); its contrast is measured on the real photo and
+  has accepted owner exceptions, see [§3.3](#33-space-size-radius-shadow-scrims).
 
 ### 3.3 Space, size, radius, shadow, scrims
 
 - Spacing: Tailwind's 4 px scale. Page gutter 16 px below 900 px, 24 px from 900 px. Panels pad
   18–22 px on mobile, 30–32 px on desktop. Container max width 1240 px, centred with
   `margin-inline: auto`. Home page sections: product row padding 48 / 64 px (72 / 88 px from
-  900 px); statement band 80 px (128 px from 900 px) above and below.
+  900 px); statement band 80 px (128 px from 900 px) above and below; the about-the-shop block 56 px (80 px
+  from 900 px) above and below (012).
 - Touch targets: every interactive element ≥ 44×44 px (icon buttons 44×44, chips min-height 44,
   primary buttons 52 px tall, `secondary` and `soft` buttons 48 px, inputs 52 px).
 - **Radius** (007 D11, amended by 011): `rounded-photo` 8 px (product photos inside cards, the
@@ -247,41 +261,56 @@ rgb(6 20 6 / 0.07)` (product card at rest, the product page card) and `shadow-ca
 - **Header height**: custom property `--header-h` = 64 px, 72 px from 900 px. The hero is pulled up
   by this amount under the header ([§4](#header-states)); `html { scroll-padding-top:
 var(--header-h) }`.
-- **Scrims** (007 D4): white text on a photo is readable for any photo, any wording and any shop
-  name, because the dark layer belongs to the text, not to fixed areas of the photo.
+- **Scrims** (007 D4): white text is readable for any photo and any wording by
+  construction only for the blended strip behind the header, because its dark layer belongs to the
+  text. The hero copy is measured on the real photo and the banners have no dark layer; both have
+  accepted owner exceptions (below).
   - **Text bands.** In each photo section the photo fills the section from behind (the section
     background is `ink`, so the text is readable even before the photo arrives) and the text sits
-    in full-width bands that carry their own scrim: the hero has a top band (the space under the
-    header) and a bottom band (the shop name). **The two banners have no dark layer at all** (owner
+    in full-width bands that carry their own scrim: the hero has only the top band (the space under
+    the header; since 013 it has no bottom band, its text has the soft shadow below). **The two banners have no dark layer at all** (owner
     decision 2026-11-17, spec "Owner visual fixes"): their text sits straight on the photo with only
     the soft text shadow, in a plain `.banner-copy` box (bottom on phones; the reading-start half
     from 640 px, right in Hebrew and left in English). The owner chose this knowing the white text
     may not reach WCAG AA on light parts of those photos: an accepted exception, measured and
-    reported at the gate (007 T087). A hero band is as tall as its text, so a longer shop name or a
-    line that wraps further makes the band, and its dark layer, taller. Outside the bands a 48 px
-    feathered edge fades the scrim out and the rest of the photo stays light. Classes in
-    `globals.css`: `.scrim-band` with `-top` and `-bottom` variants (the `-banner` variant was
-    removed on 2026-11-17). The hero has no text in its top band any more (Phase D gate, 007 D20):
+    reported at the gate (007 T087). Classes in
+    `globals.css`: `.scrim-band` (kept only as the positioned base of the top strip) with the
+    `-top` variant (the `-banner` variant was removed on 2026-11-17 and the `-bottom` variant and
+    its feather on 2026-12-03, 013). The hero has no text in its top band (Phase D gate, 007 D20):
     the top band is the blended strip below.
+  - **Hero copy shadow** (013, `.hero-copy::before`): the hero line and its button have no band;
+    behind them only a soft blurred black box (`filter: blur(18px)`, radius 40 px) that hugs the
+    copy: black 0.5 on phones, 0.3 from 640 px (`--hero-shadow`). `--scrim-large` is removed (only
+    the old bottom band used it). Readability is measured on the real photo, not computed:
+    `tests/e2e/home.spec.ts` hides the `h1` text, screenshots its box and takes the brightest
+    pixel under it (white text, ratio `1.05 / (L + 0.05)`) at 320, 375, 640, 900, 1280, 1440 and
+    1920 px in both languages. Measured 2026-12-03 (he / en): 320 px 1.91 / 2.56; 375 px 1.93 /
+    3.17; 640 px 3.95 / 2.65; 900 px 3.95 / 3.95; 1280 px 4.02 / 3.95; 1440 px 4.05 / 4.00; 1920 px
+    4.62 / 4.17. At least 3:1 from 900 px (asserted). **Accepted owner exception (2026-12-04)**:
+    under 3:1 at 320 px (both languages), 375 px (Hebrew) and 640 px (English); the owner looked
+    at the page and asked for no fix, so those widths are measured and attached to the report
+    but not asserted (spec Clarifications 2026-12-04). **Accepted owner exception (Q1,
+    2026-12-03)**: the phone heading (20 px, weight 600; 4.13:1 was the mockup estimate before implementation, the real-page values are above) counts as large text only
+    if 600 is taken as bold, and strictly "bold" is 700; the owner kept the mockup, like the
+    banners. Re-measure if the photo changes.
   - **Blended strip behind the header** (007 D20, FR-042): the hero's top band holds no text and is
     only the darkening behind the see-through header. Its element has a fixed block size
-    `calc(var(--header-h) + 140px)`, no padding, no `::after` feather and no `.scrim-band` base
+    `calc(var(--header-h) + 140px)`, no padding, no `::after` feather and no `.scrim-band` base paint
     layer; one gradient does everything: `rgb(0 0 0 / 0.62)` at the top, `--scrim-text` (0.55) at
     `var(--header-h)`, then easing to 0 at the element's bottom edge through stops at 0.40, 0.22
     and 0.08, so no edge is visible. The header's text and icons sit entirely above `--header-h`,
     where the darkness is at least 0.55 (white on the brightest pixel is at least 4.6:1, as below).
-  - **Two strengths**, both custom properties in `globals.css` (the token test recomputes their
-    contrast): `--scrim-large: 0.42` (black at 42 %; white text on the brightest possible pixel is
-    then at least 3.0:1, enough for large text, at least 24 px regular or 19 px bold, and for
-    icons: the hero's shop name) and `--scrim-text: 0.55`
+  - **Scrim strength**, a custom property in `globals.css` (the token test recomputes their
+    contrast): `--scrim-text: 0.55`
     (at least 4.6:1, enough for normal text: the blended strip of the hero behind the transparent
     header, down to `var(--header-h)` at least, because the header holds 15 px links; it stays the
     minimum behind the header and the token test keeps checking it).
   - Section heights are minimums (`min-h-[…]`), so long text grows the section instead of
     overflowing it. A soft text shadow is added for comfort and is not counted.
-  - `tests/e2e/home.spec.ts` checks, at 320, 375 and 1280 px in both languages and with a
-    60-character shop name, that every text element over the hero photo lies inside a scrim band
-    (the banners are checked for no dark layer instead, 2026-11-17) and that
+  - `tests/e2e/home.spec.ts` checks, in both languages, that the hero holds exactly one scrim
+    band (the top strip), that the copy's shadow is 0.5 black on phones and 0.3 from 640 px with
+    a blur, that it hugs the text, and the contrast above (the banners are checked for no dark
+    layer instead, 2026-11-17) and that
     the whole header lies inside the blended strip's first `var(--header-h)` at the top of the page
     ([§11](#11-verification)).
 
@@ -339,6 +368,11 @@ the top layer.
 - Layout is written once with logical properties; English is **not** a mirrored Hebrew page: in
   English the gallery sits on the left and the details on the right, the menu links on the
   left, icons on the right, and text aligns left — because "start" is left in LTR.
+- **One deliberate exception (013)**: the home hero copy (the line and its button) sits top **left**
+  in both languages, over the photo's empty side (the woman sits on the right), not at the
+  reading start. It is written with logical properties only: `inset-inline-start: 40px` with
+  `text-align: start`, and `.hero-copy:dir(rtl)` swapping to `inset-inline-end: 40px` and
+  `text-align: end` ([§7.28](#728-shophomehero-server)).
 - **Direction-dependent icons** (chevrons, arrows, breadcrumb separators, "next/previous" in the
   zoom dialog) point toward inline-end/inline-start and flip with `rtl:-scale-x-100`. Icons that
   are not directional (search, cart, plus, check) never flip.
@@ -522,7 +556,10 @@ Rule: never place the logo on a dark or photo background without the soft white 
 ([§7.18](#718-shopheader-server-shell--two-islands)): its lettering is dark and its shapes are pastel.
 The files are committed, like the home photos; run the script again (and commit the result) only
 when the logo changes. The preview image is cached for a year (`immutable`; the hash is in the name).
-The page metadata that uses them: `specs/008-post-launch-fixes/contracts/metadata.md` (unchanged).
+The page metadata that uses them: `specs/012-search-visibility/contracts/metadata.md` (012; it
+replaces the rows of 008's contract that it names): the 192 px icon is declared next to the 32 px
+and ico icons in both layouts, and the 512 px icon is the business logo in the data for search
+engines. The files themselves are unchanged.
 
 ### Home photos (007 D3, contracts/home-photos.md)
 
@@ -633,7 +670,11 @@ rotating 45° when open; top border `line`, last one also bottom border. No JS.
 
 `<nav aria-label="…">` with an ordered list; 13 px `ink-2`; links underline on hover; separator
 is the directional `chevron` icon (points to inline-end, flips in RTL); last item is plain text
-with `aria-current="page"`. Shown on category, product, search and content pages.
+with `aria-current="page"`. Shown on category, product, search, content, "All pieces" and Contact
+pages. Each page that shows it, except search, also states the same trail for search engines
+(012, `contracts/structured-data.md`): the page builds its array of items once and gives it to
+both the visible trail and `breadcrumbList()` in `src/server/structured-data.ts`, so the two
+cannot differ.
 
 ### 7.8 `ui/EmptyState` (server)
 
@@ -860,9 +901,11 @@ section still work.
   header category 1, header category 2, the home-row category, "About"
   (`/{locale}/pages/about`), "Shipping & Returns" (`/{locale}/pages/shipping-returns`); then the
   brand, the search field ([§7.33](#733-shopheadersearch-server)) and the cart. No menu button.
-  The brand is centred in the free space between the links and the search field
-  (`margin-inline: auto`, `nav:mx-auto`; the search wrapper no longer carries `nav:ms-auto`), owner
-  decision 2026-11-17.
+  The bar is a grid `minmax(0,1fr) auto minmax(0,1fr)` (`nav:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]`):
+  the links at the reading start, the brand in the middle column, and one wrapper holding the
+  search field and the cart at the reading end. The two outer columns are always equal, so the
+  brand link's centre is the exact centre of the bar (within 1 px), owner decision 2026-11-23
+  (replaces 2026-11-17, "centred in the free space").
   - Labels reuse `common.nav.allPieces`, `common.nav.about` ("אודות") and
     `common.nav.shippingReturns` ("משלוחים והחזרות"); the sheet also uses `common.nav.contact`
     ("יצירת קשר"). The footer's own "עלינו" is unchanged. "All pieces", "About" and "Shipping &
@@ -884,28 +927,46 @@ section still work.
     `aria-current="page"` and keeps its line drawn. The home page and the product page mark no
     header link. A category's `.nav-line` sits on the truncating label span, so a cut-off name
     shows the line under the visible part only.
-  - **Nothing overlaps, by construction**: every item is `shrink-0` except the brand, which is
-    capped at 160 px with an ellipsis (a 60-character shop name truncates) and is the one item that
-    absorbs a narrower viewport (a classic 17 px scrollbar leaves about 1007 px). Each category
-    name sits in an inner `<span>` with `max-inline-size: 95px` (`max-w-[95px]`),
+  - **Nothing overlaps, by construction**: the fixed links ("All pieces", "About", "Shipping &
+    Returns"), the search field and the cart are `shrink-0`; the brand is the fixed-size logo link
+    (109.5 / 123.5 px) in the middle column and never shrinks. Only the header category
+    links shrink (`min-w-0 shrink`, down to the 44 px link target) when the links side is too full
+    for its half (011 FR-018); a 60-character shop name only changes the logo's alt text. With a
+    classic 17 px scrollbar a 1024 px window leaves about 1007 px; English with three categories
+    then sits at the 44 px link minimum, still with no overlap. Each category name sits in an inner `<span>` with `max-inline-size: 95px` (`max-w-[95px]`),
     `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`; the focus ring is drawn
     on the `<a>`, outside the clipped span, so it is never hidden (WCAG 2.4.7). Only the text
     inside a link is ever cut, never the link or its ring.
-  - **Width budget at 1024 px** (container 992 px): six fixed links 218 px (59 + 44 + 115; "About"
-    held at 44 by its target), 5 link gaps × 12 = 60, brand cap 160, search 176, cart 44, 3 group
-    gaps × 16 = 48 → 706 px, leaving 286 px for three category links, 95 px each. An ordinary
-    12-character name (about 80–88 px) shows in full; a name of only wide letters (capitals like W
-    or M) can be wider and ends with "…" (owner answer: rare, acceptable). Hence the 12-character
-    limit on category names ([§12.12](#1212-categories-admincategories), FR-040).
+  - **Width budget at 1024 px** (container 992 px; 011 FR-018): each outer column is
+    (992 − brand − 2 × 16) / 2, about 418 px with the 123.5 px logo. The links column holds the
+    three fixed links (218 px; "About" held at 44 by its target) plus the category links and the
+    12 px gaps (these 218, 286, 309 and 440 px figures are pre-Rubik, measured with Assistant);
+    with one category the row fits but an ordinary 12-character name is already cut with Rubik
+    (77 px in Hebrew, 65 px in English, 2026-12-04; 286 / 309 px were the Assistant row widths),
+    with three the English names (about 440 px in all, Assistant) shrink and end in "…" because the brand is no longer the
+    item that absorbs a narrow width. Owner answer 2026-11-24: "always exact centre", the logo
+    never moves; with three header categories at about 1024 px the names may be cut to a few
+    letters (never below the 44 px link target). Before 011 the budget was: six fixed links 218 px, 5 link
+    gaps × 12 = 60, brand cap 160 (before 011), search 176, cart 44, 3 group gaps × 16 = 48 → 706 px, leaving
+    286 px for three category links, 95 px each. Now an ordinary
+    12-character name needs about 91 px in Hebrew and 87 px in English in Rubik (measured
+    2026-12-04) and shows in full only where the half is wide enough (tested: two category
+    links at 1280 px, where Hebrew gets 91 px and English 87 px; three never fit, even at 1920 px,
+    83 / 75 px). The label gets 77 / 65 px (he / en) at 1024 px with two links, 83 / 75 px at
+    1280 px with three and 47 / 44 px at 1024 px with three, so there the name is cut with "…"
+    (owner decision 2026-12-04: accepted, no header change; the `max-w-[95px]` cap is not what
+    cuts it, the half is); a
+    name of only wide letters (capitals like W or M) can be wider and ends with "…" (owner
+    answer: acceptable). Hence the 12-character limit on category names ([§12.12](#1212-categories-admincategories), FR-040).
 - Brand (`data-testid="header-brand"`, home link; 008 replaced the text wordmark with the owner's
   logo, 009 swapped it for the wordmark logo and moved it inside the bar): the link is `inline-flex
-  min-h-11 items-center rounded-card px-2 py-0.5` (44 px target; `nav:mx-auto` between the links and the
-  search field from 1024 px, centred in the middle column below). It holds one `<img
+  min-h-11 items-center rounded-card px-2 py-0.5` (44 px target; the middle grid column at every
+  width, so its centre is the bar's centre). It holds one `<img
   data-testid="header-logo">`: the logo files in `srcset`, `width` and `height` from `logoSize()`
   (321 x 180), `sizes="(min-width: 900px) 107px, 93px"`, `decoding="async"`, classes `block
   h-(--logo-h) w-(--logo-w) max-w-none object-contain` (52 x 93 px; 60 x 107 px from 900 px). The bar
   height is unchanged (64 / 72 px). Width budget: the link is 93/107 px plus 8 px padding each side,
-  that is 109.5 / 123.5 px, inside the 160 px brand cap of the one-row layout above (research D3).
+  that is 109.5 / 123.5 px, the fixed width of the middle column of the one-row layout above (research D3).
   - **Name**: unchanged from 008. The link has no `aria-label`; its accessible name is the image's
     `alt` (the shop name from settings, `shop_name_he/en`, English falling back to Hebrew through
     `pick()`; the img carries `lang="he"` when the Hebrew fallback is used) plus a visually hidden
@@ -1161,24 +1222,45 @@ sizes) from `src/lib/home-photos/`:
 
 ### 7.28 `shop/HomeHero` (server)
 
-`<section data-hero data-testid="home-hero" aria-labelledby="home-hero-title">`, the first section
-of the home page, pulled up under the header by `--header-h`
+Rewritten 2026-12-03 (013, mockup option כ; contract `specs/013-home-hero-line/contracts/home-hero.md`).
+
+`<section data-hero data-on-photo data-testid="home-hero" aria-labelledby="home-hero-title">`, the
+first section of the home page, pulled up under the header by `--header-h`
 ([§4](#header-states)). Minimum height: phone `clamp(560px, 150vw, 640px)`; from 640 px
-`clamp(460px, 48vw, 720px)`. `HomePhoto` (hero) behind; the blended strip on top and the text band at the
-bottom of the section (`justify-between`):
+`clamp(460px, 48vw, 720px)`. `overflow: clip`, so the copy's blurred shadow never spills onto the
+next section. Props: `title`, `button`, `href` (`/{locale}/shop`), `alt` (all strings; the shop
+name is not a prop any more). `HomePhoto` (hero) behind; the blended strip on top; then one copy box.
 
-1. **Top band**: no text since the Phase D gate (007 D20, FR-010, FR-042). It is only the blended
-   strip behind the transparent header ([§3.3](#33-space-size-radius-shadow-scrims)): a fixed block
-   size `calc(var(--header-h) + 140px)`, no padding, a single gradient from 0.62 at the top through
-   `--scrim-text` (0.55) at `var(--header-h)` to 0 at its bottom edge. There is no tagline (the
-   `shop.catalog.intro` line stays on the "All pieces" page only).
-2. **Bottom band**: `--scrim-large`; holds the `<h1 id="home-hero-title">` = the shop name from
-   settings (`lang="he"` when it falls back on `/en`; the page's only h1), 300 weight,
-   `clamp(56px, 12vw, 128px)` / 0.95, −0.02em, balanced, **centred** (`text-center`, owner
-   decision 2026-11-17; phones and computers); padding-bottom 28 px (40 px from 900 px).
+1. **Top band**: no text (007 D20, FR-010, FR-042). Only the blended strip behind the transparent
+   header ([§3.3](#33-space-size-radius-shadow-scrims)): block size `calc(var(--header-h) + 140px)`,
+   a single gradient from 0.62 at the top through `--scrim-text` (0.55) at `var(--header-h)` to 0.
+   It is the only `scrim-band` element in the hero; there is no bottom band.
+2. **Copy** (`.hero-copy`, `data-testid="home-hero-copy"`): the `<h1 id="home-hero-title">` =
+   `shop.home.hero.title` (the page's only h1; "בובות ויצירות סרוגות בעבודת יד" / "Handmade
+   crocheted dolls and more", written for search; no longer the shop name, which stays in the
+   `<title>`, `og:site_name`, structured data, header and footer) and under it a `soft` (sage)
+   `LinkButton` (`data-testid="home-hero-button"`, `shop.home.hero.button` = "לכל היצירות" /
+   "See all pieces") to `/{locale}/shop`.
+   - **Phone (below 640 px)**: in the grid's last row (`row-start-3 self-end`), centred
+     (`justify-self: center`, so the box and its shadow hug the text on every phone width), text
+     centred, 16 px side padding, 24 px padding below, gap 12 px. `h1` 20 px / 1.2, weight 600,
+     balanced. In the flow, so a wrapping line makes the section taller.
+   - **From 640 px**: `position: absolute`, top `calc(var(--header-h) + 18px)`, 40 px from the
+     **left** edge in both languages (logical properties plus `:dir(rtl)`, [§4](#4-global-layout-and-direction-rtllt)),
+     `max-inline-size: calc(100% - 80px)`, aligned left, gap 14 px, `h1` 34 px / 1.2, weight 600.
+     The rule resets `grid-row: auto; align-self: auto; justify-self: auto` (an absolute grid child
+     would otherwise take row 3 as its containing block). Always 40 px from the photo's left edge,
+     also on very wide screens (owner answer Q2).
+   - **Soft shadow**: `::before`, black 0.5 (phone) / 0.3 (640 px up), `blur(18px)`, radius 40 px,
+     `inset-block: -16px` / `-14px`, `inset-inline: 4px` / `-26px`, `isolation: isolate` on the
+     box.
+   - **Focus**: the button takes the white `on-photo` focus ring like the banner buttons
+     ([§3.1](#31-colour), accepted owner exception 2026-12-03); there is no hero-specific focus
+     rule.
 
-Text is `on-photo`; a soft text shadow is added for comfort and not counted. A longer shop name
-makes its band, and the section, taller.
+Text is `on-photo`; the `[data-on-photo]` text shadow stays for comfort and is not counted.
+Readability: [§3.3](#33-space-size-radius-shadow-scrims) (measured values and the accepted owner
+exceptions).
 
 ### 7.29 `shop/PhotoBanner` (server)
 
@@ -1230,7 +1312,7 @@ is the one new, tiny client island (a few hundred bytes).
 - `<section data-testid="home-row" aria-labelledby="home-row-title">` inside the 1240 px container,
   padding 48 / 64 px (72 / 88 px from 900 px), placed right after the hero. Omitted entirely when
   `getHomeRow` returns `null` (no category chosen, or no published pieces in it).
-- Heading: h2 (section title size, [§3.2](#32-typography-assistant)), `id="home-row-title"`, the
+- Heading: h2 (section title size, [§3.2](#32-typography-rubik)), `id="home-row-title"`, the
   category name (`lang="he"` when it falls back on `/en`). "View all" link: `shop.home.row.viewAll`
   ("לכל היצירות" / "View all") with the directional `arrow` icon, to `/{locale}/shop`,
   `data-testid="home-row-view-all"`, at least 44 px tall.
@@ -1341,6 +1423,48 @@ Added 2026-11-17 (owner answers, 007 D21, FR-044, FR-046–FR-048); replaces the
   by "in your cart" (`go-to-cart`), checkout's "back to cart" and the payment return page's cart
   links.
 
+### 7.35 `shop/HomeAbout` (server)
+
+Added by 012 (`contracts/home-about.md`; `src/components/shop/HomeAbout.tsx`). The home page's last
+section, after `home-banner-shelf`, so the mint footer follows it directly. Always shown (also
+when the home row is omitted or the shop is empty). It holds no text: the page passes
+`shop.home.about.*` (props `heading`, `paragraphs`, `linkText`, `href`).
+
+```text
+<section data-testid="home-about" aria-labelledby="home-about-title" class="bg-paper">
+  <div class="mx-auto w-full max-w-[1240px] px-4 py-14 lg:px-6 lg:py-20">
+    <div class="mx-auto grid max-w-[65ch] gap-4">
+      <h2 id="home-about-title" class="text-[28px] leading-[1.15] font-bold
+          tracking-[-0.01em] text-balance lg:text-[40px]">{heading}</h2>
+      <p class="text-[17px] leading-[1.75]">{p1}</p>
+      <p class="text-[17px] leading-[1.75]">{p2}</p>
+      <div>
+        <Link href="/{locale}/pages/about" data-testid="home-about-link"
+              class="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-ink
+                     underline underline-offset-4">{linkText}<Icon name="arrow" size={20} /></Link>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+- Tokens only: `paper` background and `ink` text (18.9:1, [§3.1](#31-colour)); the h2 uses the
+  Section title role and the paragraphs the Prose body size ([§3.2](#32-typography-rubik));
+  the text column is 65ch and centred in the 1240 px container; gutters 16 px, 24 px from 900 px;
+  padding-block 56 px, 80 px from 900 px ([§3.3](#33-space-size-radius-shadow-scrims)).
+- Text is start-aligned (right in Hebrew, left in English). No image, no `style` attribute, no
+  physical properties, no client code.
+- The page's only `h1` is the hero's search line ([§7.28](#728-shophomehero-server)); this heading is an `h2`.
+- The link copies the band link ([§7.30](#730-shopstatementband-server)): at least 44 px tall, 18
+  px, 600 weight, underline offset 4 px, and the directional `arrow` icon, which flips in Hebrew.
+  The owner kept it at the plan gate (2026-11-29).
+- Wording rules (`tests/unit/seo-wording.test.ts`): the two paragraphs together have 80 to 120
+  words in each language and contain the search words listed in 012's plan (Hebrew "בובות
+  סרוגות", "בובות צמר", "עבודת יד", "אביבה שמואל", "נתניה"; English "crocheted dolls", "yarn
+  dolls", "handmade", "Aviva Shmuel", "Netanya"). The wording was approved by the owner on
+  2026-11-29 and is fixed in the message files (no admin field); a change goes through the
+  developer.
+
 ## 8. Screens
 
 Each screen lists its structure, states and acceptance checks. "Both directions" is implied for
@@ -1351,9 +1475,9 @@ every check: the same check passes on `/he` (RTL) and `/en` (LTR).
 Rewritten 2026-11-16 (007; contract `contracts/ui.md`). The page root carries `data-full-bleed`
 ([§4](#page-frame-every-public-page)). Sections in order, each with its test id:
 
-1. `home-hero` ([§7.28](#728-shophomehero-server)): the hero photo with the `<h1>` shop name (no tagline line since the
-   Phase D gate; the top of the photo carries only the blended strip behind the header). The only
-   h1 on the page.
+1. `home-hero` ([§7.28](#728-shophomehero-server)): the hero photo with the `<h1>` search line and
+   the "See all pieces" button (013; the top of the photo carries only the blended strip behind the
+   header). The only h1 on the page.
 2. `home-row` ([§7.32](#732-shophomerow-and-shoprowarrows)): the swipeable row of the home-row category's pieces
    with the category name as h2, the "view all" link and, from 900 px, arrow buttons. No category
    or sort buttons on the home page. Omitted when the home-row category has no published pieces
@@ -1363,7 +1487,10 @@ Rewritten 2026-11-16 (007; contract `contracts/ui.md`). The page root carries `d
      `/{locale}/shop` (`data-testid="home-banner-button"`).
    - Band ([§7.30](#730-shopstatementband-server)): `peach` block, one sentence in weight 300 and under it the "shop now" text
      link with the arrow (`data-testid="home-band-link"`). No heading.
-4. The mint footer from the layout.
+4. `home-about` ([§7.35](#735-shophomeabout-server), 012): the about-the-shop block, the last
+   section: an h2, two paragraphs and a text link to the About page
+   (`data-testid="home-about-link"`). Always shown.
+5. The mint footer from the layout.
 
 The banner buttons, the band link and the row's "view all" link all lead to the "All pieces" page
 [§8.14](#814-all-pieces-localeshop), which holds the category and sort buttons and the full grid.
@@ -1373,7 +1500,7 @@ The banner buttons, the band link and the row's "view all" link all lead to the 
 
 | Key                                             | Hebrew                                                                      | English                                                                                                                |
 | ----------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| (the "All pieces" intro; no longer on the hero) | כל בובה וכל חיה כאן אני סורגת ביד, אחרי שאתם מזמינים.                       | I knit or crochet every piece here by hand, after you order.                                                           |
+| (the "All pieces" intro; no longer on the hero) | כל יצירה כאן אני סורגת ביד, במיוחד בשבילכם.                       | I knit or crochet every piece here by hand, especially for you.                                                           |
 | `row.viewAll`                                   | לכל היצירות                                                                 | View all                                                                                                               |
 | `row.previous` / `row.next` (button names)      | הקודמות / הבאות                                                             | Previous / Next                                                                                                        |
 | `shop.allPieces.title`, `common.nav.allPieces`  | כל היצירות                                                                  | All pieces                                                                                                             |
@@ -1385,17 +1512,24 @@ The banner buttons, the band link and the row's "view all" link all lead to the 
 | `bannerShelf.button`                            | לכל היצירות                                                                 | See all pieces                                                                                                         |
 | `band.sentence`                                 | אני סורגת כל יצירה בעצמי, בסבלנות ובאהבה, במיוחד בשבילכם.                   | I crochet every piece myself, with patience and love, especially for you.                                              |
 | `band.link`                                     | לקנייה                                                                      | Shop now                                                                                                               |
+| `hero.title` (013)                              | בובות ויצירות סרוגות בעבודת יד                                              | Handmade crocheted dolls and more                                                                                      |
+| `hero.button` (013)                             | לכל היצירות                                                                 | See all pieces                                                                                                         |
 | `hero.alt`                                      | בובות וחיות סרוגות, כדורי צמר ומסרגות על שולחן עבודה, ואישה סורגת ליד החלון | Crocheted dolls and animals, balls of wool and needles on a work table, and a woman knitting by the window             |
 | `bannerChild.alt`                               | פעוט משחק בכבשה סרוגה צהובה, ועוד חיות סרוגות על השטיח                      | A toddler playing with a yellow crocheted sheep, with more crocheted animals on the rug                                |
 | `bannerShelf.alt`                               | מדף כוורת מלא בובות וחיות סרוגות: דובים, ארנב, קופים, פיל, שועל, אריה וכבשה | A honeycomb shelf full of crocheted dolls and animals: bears, a bunny, monkeys, an elephant, a fox, a lion and a sheep |
+| `about.heading` (012) | בובות סרוגות ויצירות צמר בעבודת יד מאת אביבה שמואל | Handmade crocheted dolls and more by Aviva Shmuel |
+| `about.p1` (012) | נעים להכיר, אני אביבה שמואל, סבתא לארבעה נכדים מנתניה ובת למשפחה של תופרות וסורגות. כאן תמצאו את מה שאני סורגת בעצמי: בעיקר בובות צמר וחיות, דובים, ארנבים, קופים ועוד, ולצדן יצירות סרוגות אחרות. כל יצירה היא עבודת יד, לולאה אחרי לולאה, בסבלנות ועם תשומת לב לפרטים הקטנים. | Nice to meet you. I'm Aviva Shmuel, a grandmother of four from Netanya, Israel, from a family of seamstresses and knitters. Here you'll find what I make myself: mostly crocheted dolls and animals (bears, bunnies, monkeys and more), along with other crocheted pieces. Each one is handmade, stitch by stitch, with patience and attention to small details. |
+| `about.p2` (012) | כל יצירה אני סורגת במיוחד בשבילכם, ולכל אחת יש אופי משלה. הבובות רכות ונעימות לחיבוק ונסרגו כדי שישחקו בהן, ובובות סרוגות, כמו שאר היצירות, הן גם מתנה מיוחדת ליום הולדת, לחג או סתם כדי לשמח מישהו אהוב. אני שולחת לכל הארץ, ואתם מוזמנים לכתוב לי בכל שאלה. | I crochet every piece especially for you, and each has its own character. My yarn dolls are soft, cuddly and made to be played with, and every piece makes a special gift for a birthday, a holiday, or just to make someone you love smile. I ship across Israel, and you're welcome to write to me with any question. |
+| `about.link` (012) | עוד עליי ועל הדרך שלי | More about me and my story |
 
-Accept: in order on a phone (strip, header over the hero, hero with readable name, row,
-child banner, band, shelf banner, footer); `/en` reads left to right (menu links left, icons right,
+Accept: in order on a phone (strip, header over the hero, hero with its line and button, row,
+child banner, band, shelf banner, about-the-shop block, footer); the block is the last section,
+is readable at 320 px with no sideways scroll, and its link leads to `/{locale}/pages/about`; `/en` reads left to right (menu links left, icons right,
 text aligned left), not a mirrored Hebrew page; every banner button, the band link and the row's
 "view all" lead to `/{locale}/shop`; the row swipes, its arrows work from 900 px, are disabled at
 the ends and move the row instantly under reduced motion; no horizontal page scroll at 320 px;
-header, banner buttons, band link and social links are at least 44×44 px; text over photos is
-inside scrim bands in both languages; the phone hero download is a phone variant under 200 KB;
+header, banner buttons, band link and social links are at least 44×44 px; the hero line has its soft shadow, no bottom band, and the
+banner text has no dark layer, in both languages; the phone hero download is a phone variant under 200 KB;
 axe reports no violations.
 
 States: no pieces in the home-row category → no row; empty shop → hero, banners and band. Error →
@@ -1677,6 +1811,12 @@ dir="auto"` (`fallbackAttrs()`); the surrounding page stays English.
 
 New look (007): the white page, text in `ink`, `Prose` links underlined; nothing else changes.
 
+Search visibility (012, `contracts/metadata.md`, `contracts/structured-data.md`): each of the six
+pages has its own fixed description (`shop.meta.description.*`, both languages). The About page's
+`<title>` also names the owner (`{page title} · {seller name} · {shop name}`, the seller name from
+Settings); its h1 and trail keep the page title. Every page states its trail ("Home › {page
+title}") for search engines from the same array as the visible one.
+
 ### 8.10 Contact `/{locale}/contact`
 
 h1 "יצירת קשר" / "Contact" + intro from the `contact` content page, then (008) the WhatsApp block,
@@ -1706,6 +1846,10 @@ inline-end; stacked below 900 px with the form first.
 - Accept: empty, with errors and sent states pass axe with no violations in both locales.
 
 New look (007): both panels are `paper` with a 1 px `line` outline; "שליחה" is `primary` (`forest`).
+
+Search visibility (012): the page has its own fixed description (`shop.meta.description.contact`)
+and states its trail "Home › {page title}" for search engines from the array of the visible
+breadcrumbs.
 
 ### 8.11 Header, footer, language switch
 
@@ -1743,7 +1887,12 @@ New look (007): the sheet is `paper` with 12 px top corners; the two choices sta
 ### 8.14 All pieces `/{locale}/shop`
 
 Added 2026-11-16 (007 FR-033, D19; contract `contracts/home-row.md`, "All pieces page"). The
-current home page's catalog content moved here (route `src/app/[locale]/(shop)/shop/page.tsx`):
+current home page's catalog content moved here (route `src/app/[locale]/(shop)/shop/page.tsx`).
+Since 012 the page starts with the visible trail "Home › All pieces" (`ui/Breadcrumbs`, built as on
+the category page; the page's top padding is the category page's `pt-2`, so both catalog pages
+start at the same height; plan gate decision 1, 2026-11-29). The trail's array also feeds the
+`BreadcrumbList` data, and the page has its own fixed description
+(`shop.meta.description.allPieces`). Then:
 
 1. h1 `shop.allPieces.title` ("כל היצירות" / "All pieces", page title size).
 2. The intro line (`shop.catalog.intro`).
@@ -1796,8 +1945,8 @@ and on no other page.
   never reach the client. Shared Zod schemas used in a client island import only the light
   checks (or `zod/mini`), keeping the checkout page within budget.
 - `NextIntlClientProvider` receives only the namespaces the islands on that page use.
-- Assistant: one variable file per subset (`hebrew`, `latin`), `woff2`, preloaded by `next/font`;
-  one file covers every weight, so the thin hero and bold titles cost nothing extra.
+- Rubik: one variable file per subset (`hebrew`, `latin`), `woff2`, preloaded by `next/font`;
+  one file covers every weight, so the thin band sentence and bold titles cost nothing extra.
 - LCP: on the home page the hero image is the largest element and alone gets `fetchpriority="high"`
   (`loading="eager"`); product cards on the home page are all `lazy` (they sit below the hero),
   banners are `lazy`. On All pieces, category and search pages the first 4 cards are eager; on the
@@ -1818,16 +1967,17 @@ and on no other page.
 | Direction and layout: `dir`/`lang`; gallery at inline-start (right in he, left in en) at 1280 px; header order mirrored; no horizontal overflow at 320 and 375 px on every public page; no `style=` attribute in the server-rendered HTML, and none in the DOM apart from Next's own `next-route-announcer`; every product `<img>` (cards, gallery photos, thumbnails and zoom image, cart and order lines) has `srcset`, `sizes`, `width`, `height`; header, buy-box, cart and checkout controls ≥ 44×44 px; zoom dialog arrow keys follow direction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `tests/e2e/storefront-layout.spec.ts` (T125)                                                                                                                                                            |
 | No `style` prop, no physical Tailwind utilities, no physical CSS properties                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | ESLint (T002) + `pnpm check:css`                                                                                                                                                                        |
 | First-load JS ≤ 150 KB gz on every storefront route (checkout ≤ 155 KB, product ≤ 152 KB, 157 KB with the drawer open)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `tests/e2e/bundle-size.spec.ts` (T087): sums the gzipped size of the JS each route loads in Chromium; part of `pnpm test:e2e` (so in CI)                                                                |
-| Home page (`tests/e2e/home.spec.ts`, added to the storefront specs so it also runs on WebKit): section order; banner buttons, band link and "view all" lead to `/{locale}/shop`; the home row (cards from the home-row category only, swipe/scroll, arrows from 900 px, disabled at the ends, instant under reduced motion, RTL direction, no page sideways scroll); alt texts in both languages; the phone hero is a phone variant under 200 KB; text over the hero inside its scrim bands, and no dark layer on the two banners (no `scrim-band` class, transparent copy box, no feather), at 320 / 375 / 1280 px, both languages, also with a 60-character shop name; the hero shop name is centred (the text itself, measured with a Range, at 375 and 1280 px); header: transparent with no blur at scroll 0, the frosted white bar with ink text and a backdrop blur once scrolled 2 px (after the 250 ms transition), transparent again at 0, a 250 ms transition declared, and the same end states under reduced motion, in all three projects; the frosted bar also on a category page | `tests/e2e/home.spec.ts`                                                                                                                                                                                |
-| Design tokens: no removed colour name left in `src/`; every contrast pair in [§3.1](#31-colour) recomputed from `globals.css`; `on-photo` over `--scrim-large` at least 3:1 and over `--scrim-text` at least 4.5:1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `tests/unit/design-tokens.test.ts`                                                                                                                                                                      |
+| Home page (`tests/e2e/home.spec.ts`, added to the storefront specs so it also runs on WebKit): section order; banner buttons, band link and "view all" lead to `/{locale}/shop`; the home row (cards from the home-row category only, swipe/scroll, arrows from 900 px, disabled at the ends, instant under reduced motion, RTL direction, no page sideways scroll); alt texts in both languages; the phone hero is a phone variant under 200 KB; the hero (013): the h1 is `shop.home.hero.title` and the only one, not the shop name; weight 600; the line is centred at the bottom on phones and 40 px from the left, `--header-h` + 18 px from the top from 640 px, in both languages; the button leads to All pieces and shows the white focus ring; one scrim band only (the top strip); the copy's shadow 0.5 / 0.3 with a blur; contrast measured on the real photo at seven widths, asserted from 900 px (accepted owner exception below that, [§3.3](#33-space-size-radius-shadow-scrims)); no dark layer on the two banners (no `scrim-band` class, transparent copy box, no feather); header: transparent with no blur at scroll 0, the frosted white bar with ink text and a backdrop blur once scrolled 2 px (after the 250 ms transition), transparent again at 0, a 250 ms transition declared, and the same end states under reduced motion, in all three projects; the frosted bar also on a category page | `tests/e2e/home.spec.ts`                                                                                                                                                                                |
+| Design tokens: no removed colour name left in `src/`; every contrast pair in [§3.1](#31-colour) recomputed from `globals.css`; `on-photo` over `--scrim-text` at least 4.5:1 (`--scrim-large` is gone, 013)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `tests/unit/design-tokens.test.ts`                                                                                                                                                                      |
 | Home photos: every manifest file exists with the listed size, is WebP with no EXIF/XMP; the phone files (hero included) at most 190 KB; wide files at most 450 KB; no file in `public/site-photos/` that the manifest does not list                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `tests/unit/home-photos.test.ts`                                                                                                                                                                        |
 | Square product photos: `\|width − height\| ≤ 1 px` for card, gallery main, thumbnail, cart-line and checkout-line photo boxes; the header, banner buttons, band link and social links are at least 44×44 px; no sideways scroll at 320 and 375 px on the home page and on a product with "You may also like"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `tests/e2e/storefront-layout.spec.ts`                                                                                                                                                                   |
 | Social links: every validation rule; save, clear and reject in the admin; the footer shows exactly the saved icons with their names                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `tests/unit/social-links.test.ts`, `tests/integration/settings.test.ts`, `tests/e2e/admin-settings.spec.ts`                                                                                             |
-| Header (Phase D gate, 007 D20): at exactly 1024 px in both languages, three ordinary 12-character category names ("סלסלות קטנות", "Small hearts") show in full and three names of wide letters ("WWWWWWWWWWWW", "שששששששששששש") keep the row inside the viewport with no overlap, their spans having computed `overflow: hidden` and `text-overflow: ellipsis`; no overlap and no sideways scroll from 320 px; below 1024 px the menu button shows and the sheet starts with the search field; the link order, the three search landmarks with distinct names, the search field's `forest` focus ring over the photo and on the white bar, the strip always present with the switch at its inline end and at least 44 px tall, the whole header inside the blended strip's first `--header-h`; axe at 1024 px; screenshots at 1024 and 1280 px in both languages                                                                                                                                                                                                                                | `tests/e2e/storefront-layout.spec.ts`, `tests/e2e/a11y.spec.ts`, `tests/e2e/design-review.spec.ts`, `tests/unit/header-categories.test.ts`                                                              |
+| Header (Phase D gate, 007 D20; amended by 011 FR-018): ordinary 12-character category names ("סלסלות קטנות", "Small hearts") show in full with two category links at 1280 px, and are cut with an ellipsis (link at least 44 px, focus ring on the `<a>`) with two links at 1024 px, three at 1280 px and three at 1024 px, the logo staying in the exact centre (owner answers 2026-11-24 and 2026-12-04: Rubik needs about 91 / 87 px, "…" accepted at the narrower widths); three names of wide letters ("WWWWWWWWWWWW", "שששששששששששש") keep the row inside the viewport with no overlap, their spans having computed `overflow: hidden` and `text-overflow: ellipsis`; no overlap and no sideways scroll from 320 px; below 1024 px the menu button shows and the sheet starts with the search field; the link order, the three search landmarks with distinct names, the search field's `forest` focus ring over the photo and on the white bar, the strip always present with the switch at its inline end and at least 44 px tall, the whole header inside the blended strip's first `--header-h`; axe at 1024 px; screenshots at 1024 and 1280 px in both languages                                                                                                                                                                                                                                | `tests/e2e/storefront-layout.spec.ts`, `tests/e2e/a11y.spec.ts`, `tests/e2e/design-review.spec.ts`, `tests/unit/header-categories.test.ts`                                                              |
 | Drawers (007 D21, FR-044–FR-048), phone projects for the menu, all projects for the cart: the drawer's top edge equals the header's top edge on screen and reaches the viewport bottom, on the right side for its language; the strip is not covered; the close button sits within 1 px of the opener at scroll 0 and after scrolling, and has focus after opening; `role="dialog"` + `aria-modal` + name; header, `<main>` and footer `inert` while open; `Esc`, the X and a tap outside close it and return focus to the opener; the burger lines form an X; no page scroll while open; links close it; widening to 1024 px closes the menu; reduced motion gives the same end states; the cart drawer shows lines, flags, subtotal, empty state, add to cart opens it, `/he/cart` and `/en/cart` answer 404; bundle sizes measured with the drawer closed and the drawer chunk reported                                                                                                                                                                                                      | `tests/e2e/home.spec.ts`, `tests/e2e/storefront-layout.spec.ts`, `tests/e2e/cart.spec.ts`, `tests/e2e/consent.spec.ts`, `tests/e2e/bundle-size.spec.ts`                                                 |
 | Menu links (010 US2, `storefront-layout.spec.ts`, `nav:` tests and `nav-menu:` on the phone project): on About at 1280 px exactly one header link has `aria-current="page"` and its `.nav-line` is `100% 1.5px`; the home page and a product page mark none; hover draws and removes the line; under reduced motion the transition is `0s`; the phone menu marks the current category; a cut-off Hebrew category name is marked; footer links and the Cookie settings button have no `.nav-line` and no underline on hover or focus                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Builder credit and sitemap (010 US3, US4; `storefront-layout.spec.ts`, `language.spec.ts`, `sitemap.test.ts`): the footer credit text, link target, `noopener`, accessible name and no sideways scroll at 320 px in both languages; `/sitemap.xml` has no `xhtml:link` while page heads keep `he`, `en` and `x-default`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Product cards and product page look (011; `design-tokens.test.ts`, `card-pills.test.ts`, `public-queries.test.ts`, `storefront-layout.spec.ts`, `admin-products.spec.ts` 4b, `catalog-products.test.ts`): the four tokens `--shadow-card`, `--shadow-card-hover`, `--radius-photo`, `--radius-sheet` have the values of [§3.3](#33-space-size-radius-shadow-scrims); a card carries `showAsNew` (the owner's tick), `mainCategory` (the breadcrumb rule) and `featuredCategory` (the home-row category when the piece is in it, else none) on every page that shows cards; the pill rule (`card-pills.test.ts`): every allowed set, the featured pill above the category pill, no featured pill in the home row, never more than two pills; the "New" pill (`card-pill-new`) sits above the category pill (`card-pill-category`) on the photo's reading-start side (right in Hebrew, left in English) and only when ticked; the "Show as New" box (`show-as-new-toggle`) saves, survives a reload, is off by default and writes an audit entry                                                                                                                                                                                                                                                                                                                        | `tests/unit/design-tokens.test.ts`, `tests/integration/public-queries.test.ts`, `tests/e2e/storefront-layout.spec.ts`, `tests/e2e/admin-products.spec.ts`, `tests/integration/catalog-products.test.ts` |
+| Product cards and product page look (011; `design-tokens.test.ts`, `card-pills.test.ts`, `public-queries.test.ts`, `storefront-layout.spec.ts`, `admin-products.spec.ts` 4b, `catalog-products.test.ts`): the header brand link's centre equals the header bar's centre within 1 px at 375, 1024 and 1280 px, `he` and `en`, on `/` and `/shop`, with the seed's and with three header categories (FR-018); the four tokens `--shadow-card`, `--shadow-card-hover`, `--radius-photo`, `--radius-sheet` have the values of [§3.3](#33-space-size-radius-shadow-scrims); a card carries `showAsNew` (the owner's tick), `mainCategory` (the breadcrumb rule) and `featuredCategory` (the home-row category when the piece is in it, else none) on every page that shows cards; the pill rule (`card-pills.test.ts`): every allowed set, the featured pill above the category pill, no featured pill in the home row, never more than two pills; the "New" pill (`card-pill-new`) sits above the category pill (`card-pill-category`) on the photo's reading-start side (right in Hebrew, left in English) and only when ticked; the "Show as New" box (`show-as-new-toggle`) saves, survives a reload, is off by default and writes an audit entry                                                                                                                                                                                                                                                                                                                        | `tests/unit/design-tokens.test.ts`, `tests/integration/public-queries.test.ts`, `tests/e2e/storefront-layout.spec.ts`, `tests/e2e/admin-products.spec.ts`, `tests/integration/catalog-products.test.ts` |
+| Search visibility (012): home title 30–60 characters and every description in its limit in both languages; the About title names the owner; the home block (80–120 words, the search words, `h2`, link to About, last section, 44 px link, right-to-left and left-to-right, no sideways scroll at 320 px); the home page's site and business data (no business number, no empty property, no `sameAs` without social links); a trail on every page that shows one and equal to the visible one; no data on search, checkout, not-found and admin sign-in pages; the 192 px icon declared; `</script>` in a name stays inside the data; the budgets of [§10](#10-performance-budget) still hold | `tests/unit/structured-data.test.ts`, `tests/unit/seo-wording.test.ts`, `tests/unit/seo.test.ts`, `tests/unit/brand-assets.test.ts`, `tests/e2e/seo.spec.ts`, `tests/e2e/home.spec.ts`, `tests/e2e/bundle-size.spec.ts` |
 | Visual review against this document and the home example at 375 / 768 / 1280 px, he and en                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `tests/e2e/design-review.spec.ts` (T133, `DESIGN_REVIEW=1`) writing to `test-results/design-review/` (not committed), reviewed by the coordinator                                                       |
 
 ---
@@ -1835,7 +1985,7 @@ and on no other page.
 ## 12. Admin area
 
 Added by 002 (admin order handling). **Operate mode**: plain Hebrew (right-to-left), phone first,
-one obvious next step, large targets, nothing decorative. It uses the same tokens (the 007 palette, [§3.1](#31-colour)), Assistant and `ui/`
+one obvious next step, large targets, nothing decorative. It uses the same tokens (the 007 palette, [§3.1](#31-colour)), Rubik and `ui/`
 primitives as the storefront (`Button`, `LinkButton`, `ChipLink`, `ChipRow`, `Notice`, `Price`,
 `Disclosure`, `EmptyState`, `TextField`, `TextArea`, `FormField`, `ErrorSummary`, `ConfirmDialog`,
 `Toast`, `Icon`); no new component library, no new colour. The admin changes only in colours and font
@@ -2221,7 +2371,11 @@ Hebrew and English name inputs, the slug and the piece count, save, move up and 
 the create form); only the name rule changes.
 
 - **At most 12 characters** for the Hebrew name and the optional English name, on create and on
-  rename, so the name fits the header row ([§7.18](#718-shopheader-server-shell--two-islands)). Both
+  rename, so the name fits the header row ([§7.18](#718-shopheader-server-shell--two-islands));
+  with three header categories at about 1024 px the names may still be cut to a few letters, because
+  the logo stays in the exact centre (owner answer 2026-11-24, 011 FR-018); since 2026-12-04 (owner
+  decision, Rubik is wider) they are also cut with two at 1024 px and three at 1280 px (see the
+  header section of [§7.18](#718-shopheader-server-shell--two-islands)). Both
   name inputs carry `maxLength={12}`, so a 13th character cannot be typed; the server checks the
   rule again (the English name is trimmed before it is counted, so a trailing space never trips it).
 - **The error** is plain Hebrew, `admin.categories.errors.nameTooLong`: "השם ארוך מדי: עד 12 תווים,
@@ -2242,12 +2396,12 @@ the create form); only the name rule changes.
 
 | Home example                                                                           | This document                                                                                                                                                                                                                                               | Why                                                                                                                                                   |
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Google Fonts `<link>`, `Heebo` / Arial fallbacks                                       | `next/font` self-hosted Assistant                                                                                                                                                                                                                           | CSP and no third-party requests                                                                                                                       |
+| Google Fonts `<link>`, `Heebo` / Arial fallbacks                                       | `next/font` self-hosted Rubik                                                                                                                                                                                                                           | CSP and no third-party requests                                                                                                                       |
 | `<style>` block and classes; the example's own script (language toggle, header switch) | Tailwind 4 utilities + `@theme` tokens, no `style` attributes; the header's see-through-to-white fade is a CSS transition keyed off `data-at-top`, set by the tiny `HeaderScrollState` island ([§4](#header-states)), and texts come from the message files | CSP, plan; one tiny client island for the header                                                                                                      |
-| Hero line `clamp(18px, 2.2vw, 24px)` (18 px on phones)                                 | 24 px / 1.3 on every screen                                                                                                                                                                                                                                 | 24 px regular is "large text", so it passes AA under the lighter scrim by construction                                                                |
-| Banner line `clamp(17px, 1.8vw, 20px)`                                                 | 24 px / 1.35                                                                                                                                                                                                                                                | same reason                                                                                                                                           |
-| Hero shop name up to 150 px                                                            | `clamp(56px, 12vw, 128px)`                                                                                                                                                                                                                                  | the longest likely names fit on one or two lines at 1240 px                                                                                           |
-| Gradient overlays over the whole photo (about 45 % top, 55 % bottom, 62–70 % banners)  | text bands with their own scrim (`--scrim-large` 42 %, `--scrim-text` 55 % behind the header), 48 px feathered edge, photo otherwise light                                                                                                                  | contrast holds for any text length and any photo without measuring pixels ([§3.3](#33-space-size-radius-shadow-scrims))                               |
+| Hero line `clamp(18px, 2.2vw, 24px)` (18 px on phones)                                 | superseded: 007 Phase D removed the tagline; 013 has a 20 / 34 px weight-600 line | the hero's contrast is measured, not by construction ([§3.3](#33-space-size-radius-shadow-scrims)) |
+| Banner line `clamp(17px, 1.8vw, 20px)`                                                 | 24 px / 1.35                                                                                                                                                                                                                                                | 24 px is large text (WCAG); the banners have no dark layer, an accepted exception ([§3.3](#33-space-size-radius-shadow-scrims))                                                                                                                                         |
+| Hero shop name up to 150 px                                                            | replaced by the 013 search line: 20 px (phone) / 34 px from 640 px, weight 600 | the owner chose a short search line and a button instead of a big shop name (013) |
+| Gradient overlays over the whole photo (about 45 % top, 55 % bottom, 62–70 % banners)  | only the blended strip behind the header (`--scrim-text` 55 %); the hero copy has a soft blurred shadow (013); no bottom band, no feather | contrast measured on the real photo ([§3.3](#33-space-size-radius-shadow-scrims)) |
 | Header switches to white with a script                                                 | a 250 ms CSS transition keyed off `data-at-top`, set by a tiny client island (`HeaderScrollState`); white from 1 px of scroll; without JavaScript the frosted bar always (`scripting: none`)                                                                | owner: as little JavaScript as possible                                                                                                               |
 | Focus ring `forest`                                                                    | `ink` (white on photos, `currentColor` in the header); the search field alone keeps an inset `forest` ring (see §7.33)                                                                                                                                      | one consistent ring that is visible on every surface                                                                                                  |
 | Current chip: `sage` fill and `sage` border                                            | `sage` fill + 1.5 px `ink` border + bold                                                                                                                                                                                                                    | sage is 1.4:1 on white; WCAG 1.4.11 and 1.4.1                                                                                                         |
@@ -2298,12 +2452,13 @@ the create form); only the name rule changes.
 
 1. **Option colour dot** (decided 2026-11-08): keep, with the fixed 12-colour palette (§7.13a).
 2. **Shop name** (decided 2026-11-08): a separate setting `shop_name_he/_en`, different from the
-   legal business name. It is still a working name; the header wordmark, home h1, `<title>`, ©
-   line and email sender name read it from settings, so the final name needs no design change.
+   legal business name. It is still a working name; the header wordmark, `<title>`, ©
+   line and email sender name read it from settings (the home h1 no longer does, 013), so the final name needs no design change.
 3. **Lower home page** (owner answer 2026-11-16, Q1): as in the Shopify shop: child banner, peach
    band (sentence plus a "shop now" text link with an arrow), shelf banner.
 4. **Thin shop name and band sentence** (Q2): weight 300 as in the Shopify shop; banner headings
-   stay bold (800).
+   stay bold (800). The hero shop name part is superseded by 013 (item 19): the hero line is
+   weight 600; the band sentence stays 300.
 5. **Header and motion** (Q3, Q4/Q7, Q5, reduced motion): see-through only at the very top of the
    home page, the plain white bar as soon as the visitor scrolls, the same for everyone (reduced
    motion included: the switch is instant, not movement); the plain white bar in older browsers
@@ -2329,7 +2484,7 @@ the create form); only the name rule changes.
     field, "Contact" and the full-word language link. The language switch moved into the green
     strip on every screen size; the strip is always shown and holds only the switch when it has no
     text (default approved by the owner). Spacing in the header is reduced. Category names are at
-    most 12 characters (Hebrew and English); ordinary 12-character names show in full and a rare
+    most 12 characters (Hebrew and English); ordinary 12-character names show in full (narrowed 2026-12-04, see the header section) and a rare
     name of unusually wide letters may end with "…" in the header (acceptable); no existing category
     is longer. The hero has no tagline, and the dark strip behind the header fades smoothly to
     nothing. A sign-in icon and a favourites icon come in a later feature, not now.
@@ -2376,6 +2531,42 @@ the create form); only the name rule changes.
     Phase D gate (2026-11-23): the card's border no longer darkens on hover or focus (shadow and
     lift only); a thumbnail's focus ring is no longer clipped (6 px of room around the buttons); a
     card shows at most two pills by the pill rule (New, other category, featured as the last choice;
-    no featured pill on the home row's cards). Change log: sections 1, 3.3,
-    3.5, 6, 7.5, 7.14, 7.15, 7.22, 7.23, 7.32, 8.4, 8.12, 11, 12.11, 13 amended. Decisions:
+    no featured pill on the home row's cards). Second round (2026-11-23): the header logo link's
+    centre is the exact centre of the bar from 1024 px (three-column grid, equal outer columns); on
+    a narrow computer screen with three header categories only the category names are cut shorter
+    with "…" (owner answer 2026-11-24: "always exact centre", the logo never moves, even if the names
+    are cut to a few letters). Change log: sections 1, 3.3,
+    3.5, 6, 7.5, 7.14, 7.15, 7.18, 7.22, 7.23, 7.32, 8.4, 8.12, 11, 12.11, 12.12, 13 amended. Decisions:
     `specs/011-product-card-page-look/research.md` D1–D10.
+17. **Search visibility** (2026-11-24/26 and the plan gate of 2026-11-29, feature 012, owner
+    decisions): the home page gets a last section about the shop (a heading, two short paragraphs
+    and a link to About), at the bottom and not under the hero, with fixed wording written for
+    search words and approved by the owner on 2026-11-29 without changes; the wording is in the
+    message files and there is no admin field for it. Decided at the plan gate (2026-11-29): (1)
+    "All pieces" shows the visible trail "Home › All pieces", because the data for search engines
+    must state the trail the visitor sees; (2) the link under the home block is kept; (3) the
+    English wording says "yarn dolls" for "בובות צמר"; (4) the site name is checked with the
+    Schema Markup Validator, since Google's Rich Results Test has no "site name" item. Change log:
+    sections 1, 3.3, 6, 7.7, 7.35 (new), 8.1, 8.9, 8.10, 8.14, 11 amended. Decisions:
+    `specs/012-search-visibility/research.md` R1–R13 and `plan.md`. Reworded 2026-11-30 (owner
+    feedback): the home title, the home, "All pieces", About and Contact descriptions and the home
+    block (`about.heading`, `about.p1`, `about.p2`) now say that dolls are the main thing and that
+    Aviva makes other pieces too; they no longer speak of dolls only.
+18. **Site font: Rubik** (owner decision 2026-12-02, feature 012): the site font changes from
+    Assistant to Rubik for the whole site (shop, admin and the error page), chosen after a
+    comparison of Assistant, Rubik, Fredoka, Frank Ruhl Libre, Secular One and Varela Round.
+    Weights and sizes stay as they are; nothing else in the look changes. Change log: sections 1,
+    2, 3.2, 10, 12, 13 amended.
+19. **New home hero** (2026-12-03, feature 013, mockup option כ, owner answers Q1 and Q2 and the
+    plan review): the hero shows one search line, "בובות ויצירות סרוגות בעבודת יד" / "Handmade
+    crocheted dolls and more", and a "See all pieces" button, top left from 640 px in both
+    languages and centred at the bottom on phones, with only a soft shadow behind the copy (no
+    bottom band, `--scrim-large` removed). The hero `h1` is no longer the shop name, which corrects
+    012's note that the home h1 is the shop name; the shop name stays in the `<title>`,
+    `og:site_name`, structured data, header and footer. Phone heading 20 px / weight 600 kept
+    (accepted owner exception, Q1). The keyboard focus ring is white in all photo sections, the
+    hero included (accepted owner exception, 2026-12-03). Contrast measured on the real photo;
+    under 3:1 at 320 px, 375 px (Hebrew) and 640 px (English): accepted by the owner on
+    2026-12-04, no fix ([§3.3](#33-space-size-radius-shadow-scrims)). Change log: sections 1, 3.1,
+    3.2, 3.3, 4, 7.28, 7.35, 8.1, 10, 11, 13, 14 amended. Decisions:
+    `specs/013-home-hero-line/research.md` D1–D7.

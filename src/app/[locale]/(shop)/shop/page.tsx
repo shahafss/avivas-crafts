@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { JsonLd } from '@/components/shop/JsonLd';
 import { CategoryChips } from '@/components/shop/CategoryChips';
 import { ProductGrid } from '@/components/shop/ProductGrid';
 import { SortLinks } from '@/components/shop/SortLinks';
+import { Breadcrumbs, type Crumb } from '@/components/ui/Breadcrumbs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { routing } from '@/i18n/routing';
@@ -13,9 +15,11 @@ import {
   listPublishedProducts,
   type ProductSort,
 } from '@/server/catalog/public-queries';
+import { getEnv } from '@/server/env';
 import { pageMetadata } from '@/server/seo';
 import { getSettings } from '@/server/settings/settings';
 import { shopNameFor } from '@/server/settings/shop-name';
+import { breadcrumbList } from '@/server/structured-data';
 
 const SORTS: ProductSort[] = ['newest', 'price-asc', 'price-desc'];
 
@@ -28,12 +32,12 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: 'shop.allPieces' });
-  const [settings, common] = await Promise.all([
+  const [settings, meta] = await Promise.all([
     getSettings(),
-    getTranslations({ locale, namespace: 'common' }),
+    getTranslations({ locale, namespace: 'shop.meta' }),
   ]);
   const siteName = shopNameFor(settings, locale).text;
-  const description = common('meta.description');
+  const description = meta('description.allPieces');
   const title = t('title');
   return {
     title,
@@ -54,15 +58,21 @@ export default async function AllPiecesPage({
   const { sort: rawSort } = await searchParams;
   const sort = SORTS.find((value) => value === rawSort) ?? 'newest';
 
-  const [t, all, products, categories] = await Promise.all([
+  const [t, all, common, products, categories] = await Promise.all([
     getTranslations({ locale, namespace: 'shop.catalog' }),
     getTranslations({ locale, namespace: 'shop.allPieces' }),
+    getTranslations({ locale, namespace: 'common' }),
     listPublishedProducts({ sort }),
     listCategoriesWithProducts(),
   ]);
 
+  const origin = getEnv().APP_ORIGIN;
+  const crumbs: Crumb[] = [{ label: common('home'), href: `/${locale}` }, { label: all('title') }];
+
   return (
-    <div className="grid grid-cols-1 gap-5 pt-4 lg:gap-6 lg:pt-6">
+    <div className="grid grid-cols-1 gap-5 pt-2 lg:gap-6">
+      <JsonLd data={breadcrumbList({ origin, crumbs, pageUrl: `${origin}/${locale}/shop` })} />
+      <Breadcrumbs label={common('breadcrumbs')} items={crumbs} />
       <div className="grid gap-1.5">
         <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.01em] text-balance lg:text-[44px]">
           {all('title')}

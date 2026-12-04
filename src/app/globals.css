@@ -40,7 +40,7 @@
   --breakpoint-nav: 64rem;
   --breakpoint-xl: 77.5rem;
 
-  --font-sans: var(--font-assistant), system-ui, sans-serif;
+  --font-sans: var(--font-rubik), system-ui, sans-serif;
 
   --z-index-header: 20;
   --z-index-popover: 30;
@@ -52,7 +52,6 @@
   --header-h: 64px;
   --logo-h: 52px;
   --logo-w: 93px;
-  --scrim-large: 0.42;
   --scrim-text: 0.55;
 }
 
@@ -409,19 +408,11 @@ html:has(#site-menu:popover-open, #cart-drawer:popover-open) {
 
 /* ---- Home photo sections (storefront.md 3.3, 7.27-7.30, research D4, D5) ---- */
 
-/* Text bands: the dark layer belongs to the text, so it grows with it (any shop name, any line
-   length). The band is as tall as its text; a 48 px feathered edge beyond it fades the layer out
-   (a pseudo-element, so no text sits on the fade). Every band element carries `scrim-band` and one
-   of `scrim-band-top`, `scrim-band-bottom` (the banners have none). */
+/* The hero's top strip: `scrim-band` stays positioned so the strip paints above the absolutely
+   positioned photo. The hero has no bottom band any more (013): its copy has a soft shadow instead
+   (`.hero-copy`, research D1, D2). */
 .scrim-band {
   position: relative;
-  background: rgb(0 0 0 / var(--scrim-large));
-}
-
-.scrim-band::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
 }
 
 /* The hero's top band holds no text: it is only the strip behind the see-through header, as tall as
@@ -441,12 +432,66 @@ html:has(#site-menu:popover-open, #cart-drawer:popover-open) {
   );
 }
 
-/* The hero's bottom band: feathered at its top edge. */
-.scrim-band-bottom::after {
-  inset-inline: 0;
-  bottom: 100%;
-  height: 48px;
-  background: linear-gradient(to top, rgb(0 0 0 / var(--scrim-large)), transparent);
+/* The hero's copy (013, storefront.md 7.28, research D1, D2): the line and the button. On phones it
+   sits in the grid's last row, centred, and the box hugs its text. From 640 px it is placed top
+   left in both languages: `inset-inline-start` plus a `:dir(rtl)` swap to `inset-inline-end`.
+   `grid-row`/`align-self`/`justify-self` are reset because an absolute child that keeps its grid row
+   would resolve `top` and `max-inline-size` against that row. The soft shadow is a blurred dark
+   layer behind the copy; it is part of the measured contrast (research D5), while the h1's text
+   shadow is not counted. */
+.hero-copy {
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-block-end: 24px;
+  padding-inline: 16px;
+  text-align: center;
+  --hero-shadow: 0.5;
+}
+
+.hero-copy::before {
+  content: '';
+  position: absolute;
+  inset-block: -16px;
+  inset-inline: 4px;
+  z-index: -1;
+  background: rgb(0 0 0 / var(--hero-shadow));
+  filter: blur(18px);
+  border-radius: 40px;
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .hero-copy {
+    position: absolute;
+    grid-row: auto;
+    align-self: auto;
+    justify-self: auto;
+    inset-block-start: calc(var(--header-h) + 18px);
+    inset-inline-start: 40px;
+    max-inline-size: calc(100% - 80px);
+    padding: 0;
+    align-items: start;
+    text-align: start;
+    gap: 14px;
+    --hero-shadow: 0.3;
+  }
+
+  .hero-copy::before {
+    inset-block: -14px;
+    inset-inline: -26px;
+  }
+
+  .hero-copy:dir(rtl) {
+    inset-inline-start: auto;
+    inset-inline-end: 40px;
+    align-items: end;
+    text-align: end;
+  }
 }
 
 /* A banner's copy box (no dark layer, owner decision 2026-11-17): full width at the bottom on

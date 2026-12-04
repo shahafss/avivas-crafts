@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { globalErrorMessages } from '@/i18n/global-error-messages';
-import { assistant } from './fonts';
+import { rubik } from './fonts';
 import './globals.css';
 
 /** Replaces the root layout when it fails: no providers, so it reads a small message module. */
@@ -15,7 +15,7 @@ export default function GlobalError({
   const english = usePathname().startsWith('/en');
   const t = globalErrorMessages[english ? 'en' : 'he'];
   return (
-    <html lang={english ? 'en' : 'he'} dir={english ? 'ltr' : 'rtl'} className={assistant.variable}>
+    <html lang={english ? 'en' : 'he'} dir={english ? 'ltr' : 'rtl'} className={rubik.variable}>
       <body className="grid min-h-dvh place-items-center px-4">
         <div className="grid max-w-xl gap-5 text-center">
           <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.01em] text-balance lg:text-[44px]">
