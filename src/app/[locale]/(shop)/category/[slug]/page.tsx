@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { JsonLd } from '@/components/shop/JsonLd';
 import { CategoryChips } from '@/components/shop/CategoryChips';
 import { ProductGrid } from '@/components/shop/ProductGrid';
 import { SortLinks } from '@/components/shop/SortLinks';
-import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { Breadcrumbs, type Crumb } from '@/components/ui/Breadcrumbs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { routing } from '@/i18n/routing';
@@ -16,9 +17,11 @@ import {
   listPublishedProducts,
   type ProductSort,
 } from '@/server/catalog/public-queries';
-import { pageMetadata } from '@/server/seo';
+import { getEnv } from '@/server/env';
+import { clampDescription, pageMetadata } from '@/server/seo';
 import { getSettings } from '@/server/settings/settings';
 import { shopNameFor } from '@/server/settings/shop-name';
+import { breadcrumbList } from '@/server/structured-data';
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -29,13 +32,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!hasLocale(routing.locales, locale)) return {};
   const category = await getCategoryBySlug(slug);
   if (category === null) return {};
-  const [settings, common] = await Promise.all([
+  const [settings, meta] = await Promise.all([
     getSettings(),
-    getTranslations({ locale, namespace: 'common' }),
+    getTranslations({ locale, namespace: 'shop.meta' }),
   ]);
   const siteName = shopNameFor(settings, locale).text;
-  const description = common('meta.description');
   const title = pick(locale, category.nameHe, category.nameEn).text;
+  const description = clampDescription(meta('description.category', { category: title }));
   return {
     title,
     ...pageMetadata({ locale, path: `/category/${category.slug}`, title, description, siteName }),
@@ -65,15 +68,22 @@ export default async function CategoryPage({
   ]);
   const name = pick(locale, category.nameHe, category.nameEn);
 
+  const origin = getEnv().APP_ORIGIN;
+  const crumbs: Crumb[] = [
+    { label: common('home'), href: `/${locale}` },
+    { label: name.text, ...(name.fallback ? { lang: 'he' as const } : {}) },
+  ];
+
   return (
     <div className="grid grid-cols-1 gap-5 pt-2 lg:gap-6">
-      <Breadcrumbs
-        label={t('breadcrumbs')}
-        items={[
-          { label: common('home'), href: `/${locale}` },
-          { label: name.text, ...(name.fallback ? { lang: 'he' as const } : {}) },
-        ]}
+      <JsonLd
+        data={breadcrumbList({
+          origin,
+          crumbs,
+          pageUrl: `${origin}/${locale}/category/${category.slug}`,
+        })}
       />
+      <Breadcrumbs label={t('breadcrumbs')} items={crumbs} />
       <div className="grid gap-1">
         <h1
           {...fallbackAttrs(name)}

@@ -84,3 +84,22 @@ export function pageMetadata(input: {
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
 }
+
+/** The full page title the layout's template would build: `title · site name`. */
+export function fullTitle(title: string, siteName: string): string {
+  return `${title} · ${siteName}`;
+}
+
+const TRAILING = /[\s,:;·]+$/;
+
+/**
+ * A description that fits `max` characters (contracts/metadata.md): unchanged when it already
+ * does; otherwise cut at the last space at or before index `max - 1`, trailing spaces and
+ * `, : ; ·` removed, and `…` appended. A single over-long word is cut hard at `max - 1`.
+ */
+export function clampDescription(text: string, max = 160): string {
+  if (text.length <= max) return text;
+  const space = text.lastIndexOf(' ', max - 1);
+  const cut = space > 0 ? text.slice(0, space) : text.slice(0, max - 1);
+  return `${cut.replace(TRAILING, '')}…`;
+}

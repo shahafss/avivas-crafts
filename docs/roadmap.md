@@ -37,6 +37,8 @@ The vision (who the shop is for, what success means, principles, what is out of 
 | 009 | New header logo (wordmark) | yes | Done (awaiting owner test) | [specs/009-header-logo-wordmark](../specs/009-header-logo-wordmark/) |
 | 010 | Storefront polish (footer credit, link underline, readable sitemap, product addresses) | no | Done (awaiting owner test) | [specs/010-storefront-polish](../specs/010-storefront-polish/) |
 | 011 | New look for product cards and the product page (mounted cards, one-card product page, "New" and category labels, rounded photos) | no | Done (awaiting owner test) | [specs/011-product-card-page-look](../specs/011-product-card-page-look/) |
+| 012 | Search visibility (page titles and descriptions, information for search engines, larger icon, owner steps for Google) | no | Done (awaiting owner test) | [specs/012-search-visibility](../specs/012-search-visibility/) |
+| 013 | New home page hero (one search line and an "All pieces" button, lighter photo) | no | Done (awaiting owner test) | [specs/013-home-hero-line](../specs/013-home-hero-line/) |
 
 Numbers are a suggested order. Spec Kit gives each feature the next free number when it is
 created, so if the order changes, the numbers follow the order of creation, not this table.
@@ -167,6 +169,17 @@ details in one rounded card; product photos, thumbnails and the cart and checkou
 rounded corners. "New" is a tick box the owner sets in the piece editor.
 
 **Source**: owner design choices 2026-11-22 and answers 2026-11-23 (recorded in the spec).
+
+### 012 — Search visibility
+
+**Goal**: the shop is easier to find on Google beyond its own name (the owner's name, and what she
+makes: crocheted dolls, her main work, and other handmade pieces), and its Google result shows the shop's name and icon. Page
+titles and descriptions use the words people search for; the pages carry the information search
+engines read (site name, business and owner, page trail); a larger icon is declared; the launch
+checklist and the owner guide explain the Google-side steps (Search Console, Business Profile,
+links, writing product names). No ranking position is promised.
+
+**Source**: owner conversation 2026-11-23/24 (findings and decisions recorded in the spec).
 
 ## Later (after launch)
 

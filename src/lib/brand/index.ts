@@ -44,3 +44,19 @@ export function icon32(): string {
 export function appleTouchIcon(): string {
   return url(manifest.appleTouchIcon);
 }
+
+function iconOfWidth(width: number): string {
+  const entry = manifest.icons.find((e) => e.width === width);
+  if (!entry) throw new Error(`no icon of width ${String(width)} in the brand manifest`);
+  return url(entry);
+}
+
+/** The 192 px PNG icon (yarn balls on cream). */
+export function icon192(): string {
+  return iconOfWidth(192);
+}
+
+/** The 512 px PNG icon (yarn balls on cream); the business logo in the data for search engines. */
+export function icon512(): string {
+  return iconOfWidth(512);
+}

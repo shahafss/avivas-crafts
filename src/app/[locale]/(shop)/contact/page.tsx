@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { ContactForm } from '@/components/shop/ContactForm';
-import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { JsonLd } from '@/components/shop/JsonLd';
+import { Breadcrumbs, type Crumb } from '@/components/ui/Breadcrumbs';
 import { buttonClasses } from '@/components/ui/button-styles';
 import { Icon } from '@/components/ui/Icon';
 import { Markdown } from '@/components/ui/Markdown';
@@ -16,9 +17,11 @@ import { whatsAppLink } from '@/lib/whatsapp';
 import { issueFormToken } from '@/server/checkout/form-token';
 import { renderMarkdown } from '@/server/content/markdown';
 import { getPage } from '@/server/content/pages';
+import { getEnv } from '@/server/env';
 import { pageMetadata } from '@/server/seo';
 import { getSettings } from '@/server/settings/settings';
 import { shopNameFor } from '@/server/settings/shop-name';
+import { breadcrumbList } from '@/server/structured-data';
 
 type Params = Promise<{ locale: string }>;
 
@@ -29,12 +32,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!hasLocale(routing.locales, locale)) return {};
   const page = await getPage('contact', locale);
   if (page === null) return {};
-  const [settings, common] = await Promise.all([
+  const [settings, meta] = await Promise.all([
     getSettings(),
-    getTranslations({ locale, namespace: 'common' }),
+    getTranslations({ locale, namespace: 'shop.meta' }),
   ]);
   const siteName = shopNameFor(settings, locale).text;
-  const description = common('meta.description');
+  const description = meta('description.contact');
   const title = page.title.text;
   return {
     title,
@@ -64,15 +67,16 @@ export default async function ContactPage({ params }: { params: Params }) {
       ? null
       : whatsAppLink(settings.businessPhone);
 
+  const origin = getEnv().APP_ORIGIN;
+  const crumbs: Crumb[] = [
+    { label: common('home'), href: `/${locale}` },
+    { label: page.title.text, ...(page.title.fallback ? { lang: 'he' as const } : {}) },
+  ];
+
   return (
     <div className="mx-auto grid max-w-[1000px] gap-5 py-6 lg:py-10">
-      <Breadcrumbs
-        label={common('breadcrumbs')}
-        items={[
-          { label: common('home'), href: `/${locale}` },
-          { label: page.title.text, ...(page.title.fallback ? { lang: 'he' as const } : {}) },
-        ]}
-      />
+      <JsonLd data={breadcrumbList({ origin, crumbs, pageUrl: `${origin}/${locale}/contact` })} />
+      <Breadcrumbs label={common('breadcrumbs')} items={crumbs} />
       <h1
         {...fallbackAttrs(page.title)}
         className="text-[32px] leading-[1.15] font-bold tracking-[-0.01em] text-balance lg:text-[44px]"

@@ -53,7 +53,7 @@ Success means:
 
 - **Name:** "Aviva's Crafts" is a working name, not final. The logo exists now: the owner's wordmark ("Aviva's Crafts" with yarn balls), supplied 2026-11-21 (original in `assets/logo/`); the header shows it, inside the bar, in place of the shop name. The round badge of 2026-11-20 is retired (its original stays in `assets/logo/`). Never redraw or edit the logo.
 - **Voice (decided 2026-11-07):** the shop speaks as Aviva in the first person (Hebrew feminine singular: "סרגתי", "אני שולחת"); customers are addressed in the plural ("בחרו", "הוסיפו"). English mirrors it ("I crocheted…").
-- **Storefront look (approved 2026-11-16):** the Shopify-like direction of the owner's own Shopify shop: a white page, near-black green text, soft sage and dark green buttons, a peach band, a mint footer, Assistant for all text, full-width photos on the home page and square product photos. It must not feel like a childish toy store or a cold luxury boutique. The binding reference is `docs/design/storefront.md`. (This replaces the warm cream and marigold look approved 2026-11-08.)
+- **Storefront look (approved 2026-11-16; font changed to Rubik 2026-12-02):** the Shopify-like direction of the owner's own Shopify shop: a white page, near-black green text, soft sage and dark green buttons, a peach band, a mint footer, Rubik for all text, full-width photos on the home page and square product photos. It must not feel like a childish toy store or a cold luxury boutique. The binding reference is `docs/design/storefront.md`. (This replaces the warm cream and marigold look approved 2026-11-08.)
 - **Admin wording:** plain Hebrew with no jargon, and clear feedback on success and on errors. This is binding (constitution principle II).
 
 ## Evidence on Hand

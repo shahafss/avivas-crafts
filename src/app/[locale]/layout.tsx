@@ -14,7 +14,7 @@ import { Footer } from '@/components/shop/Footer';
 import { Header } from '@/components/shop/Header';
 import { LanguageSwitch } from '@/components/shop/LanguageSwitch';
 import { StatsBeacon } from '@/components/shop/StatsBeacon';
-import { appleTouchIcon, icon32 } from '@/lib/brand';
+import { appleTouchIcon, icon192, icon32 } from '@/lib/brand';
 import type MessageFile from '@/i18n/messages/he.json';
 import { routing } from '@/i18n/routing';
 import { pickHeaderCategories } from '@/server/catalog/header-categories';
@@ -25,7 +25,7 @@ import { getEnv } from '@/server/env';
 import { getSettings } from '@/server/settings/settings';
 import { shopNameFor } from '@/server/settings/shop-name';
 import { defaultSocial } from '@/server/seo';
-import { assistant } from '../fonts';
+import { rubik } from '../fonts';
 import '../globals.css';
 
 export async function generateMetadata({
@@ -50,6 +50,7 @@ export async function generateMetadata({
       icon: [
         { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
         { url: icon32(), type: 'image/png', sizes: '32x32' },
+        { url: icon192(), type: 'image/png', sizes: '192x192' },
       ],
       apple: [{ url: appleTouchIcon(), sizes: '180x180' }],
     },
@@ -93,7 +94,7 @@ export default async function LocaleLayout({
   };
 
   return (
-    <html lang={locale} dir={locale === 'he' ? 'rtl' : 'ltr'} className={assistant.variable}>
+    <html lang={locale} dir={locale === 'he' ? 'rtl' : 'ltr'} className={rubik.variable}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
