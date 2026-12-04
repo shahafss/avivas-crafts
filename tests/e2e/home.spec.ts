@@ -1252,7 +1252,7 @@ test('phone: the hero download is a phone variant under 200 KB (SC-005)', async 
 });
 
 for (const locale of LOCALES) {
-  test(`${locale}: the hero has only the top strip as a dark band, a soft shadow behind its copy, and the banners have no dark layer, at 320, 375 and 1280 px`, async ({
+  test(`${locale}: the hero has only the top strip as a dark band, a soft shadow behind its copy, and the banners have the same soft shadow behind their text, at 320, 375 and 1280 px`, async ({
     page,
   }, testInfo) => {
     const desktop = testInfo.project.name === 'chromium-desktop';
@@ -1287,28 +1287,44 @@ for (const locale of LOCALES) {
         await page.setViewportSize({ width, height: 900 });
       }
 
-      // The banners carry no dark layer: no scrim-band class anywhere in them, a transparent
-      // copy box and no pseudo-element feather (owner decision 2026-11-17).
+      // The banners have no scrim band, but the same soft shadow behind their text box as the
+      // hero copy (owner decision 2026-12-04): a blurred `::before`, hugging the text.
       for (const id of ['home-banner-child', 'home-banner-shelf']) {
         const section = page.getByTestId(id);
         await expect(section.locator('[class*="scrim-band"]'), `${label} ${id}`).toHaveCount(0);
-        const copy = section.locator('.banner-copy');
+        const copy = section.locator('.photo-copy-shadow');
         await expect(copy, `${label} ${id}: copy box`).toHaveCount(1);
-        const look = await copy.evaluate((el) => ({
-          bg: getComputedStyle(el).backgroundColor,
-          image: getComputedStyle(el).backgroundImage,
-          after: getComputedStyle(el, '::after').content,
-        }));
-        expect(look.bg, `${label} ${id}: transparent copy box`).toBe(TRANSPARENT);
-        expect(look.image, `${label} ${id}: no gradient`).toBe('none');
-        expect(look.after, `${label} ${id}: no feather`).toBe('none');
+        const look = await copy.evaluate((el) => {
+          const s = getComputedStyle(el, '::before');
+          const own = getComputedStyle(el.parentElement as HTMLElement);
+          return {
+            bg: s.backgroundColor,
+            filter: s.filter,
+            boxBg: own.backgroundColor,
+            boxImage: own.backgroundImage,
+            sectionOverflow: getComputedStyle(el.closest('section') as HTMLElement).overflowX,
+          };
+        });
+        expect(look.bg, `${label} ${id}: shadow colour`).toBe(
+          width < 640 ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.3)',
+        );
+        expect(look.filter, `${label} ${id}: shadow blur`).toContain('blur');
+        expect(look.boxBg, `${label} ${id}: transparent banner-copy box`).toBe(TRANSPARENT);
+        expect(look.boxImage, `${label} ${id}: no gradient`).toBe('none');
+        expect(['clip', 'hidden'], `${label} ${id}: section clips the blur`).toContain(
+          look.sectionOverflow,
+        );
       }
 
       if (width === 1280) {
-        // The copy box sits in the reading-start half: right in Hebrew, left in English.
         for (const id of ['home-banner-child', 'home-banner-shelf']) {
           const banner = await box(page.getByTestId(id));
           const band = await box(page.getByTestId(id).locator('.banner-copy'));
+          const shadowBox = await box(page.getByTestId(id).locator('.photo-copy-shadow'));
+          expect(shadowBox.width, `${label} ${id}: the shadow box hugs the text`).toBeLessThan(
+            band.width,
+          );
+          // The copy box sits in the reading-start half: right in Hebrew, left in English.
           const bannerMid = banner.x + banner.width / 2;
           // The whole copy box lies in the half (1 px tolerance for rounding).
           if (locale === 'he')
@@ -1685,5 +1701,58 @@ for (const locale of LOCALES) {
     });
     console.log(`contrast ${locale}: ${values.join(' | ')}`);
     expect(failures, `below 3:1 (all values: ${values.join(', ')})`).toEqual([]);
+  });
+}
+
+// Banner contrast (owner decision 2026-12-04, the banners got the hero's soft shadow): measured and
+// attached only. No minimum is asserted: the owner has set no threshold for the banners.
+for (const locale of LOCALES) {
+  test(`${locale}: banner text contrast against the brightest photo point under it is measured and attached (no minimum)`, async ({
+    page,
+  }, testInfo) => {
+    skipUnlessProject(testInfo, ['chromium-desktop']);
+    test.setTimeout(240_000);
+    const values: string[] = [];
+    for (const width of [320, 375, 640, 900, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${locale}`);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      for (const id of ['home-banner-child', 'home-banner-shelf']) {
+        const section = page.getByTestId(id);
+        await section.scrollIntoViewIfNeeded();
+        const img = section.locator('img').first();
+        await expect
+          .poll(() =>
+            img.evaluate(
+              (el: HTMLImageElement) => el.currentSrc !== '' && el.complete && el.naturalWidth > 0,
+            ),
+          )
+          .toBe(true);
+        await img.evaluate((el: HTMLImageElement) => el.decode());
+        for (const tag of ['h2', 'p'] as const) {
+          const text = section.locator(tag);
+          await text.evaluate((el) => {
+            el.style.color = 'transparent';
+            el.style.textShadow = 'none';
+          });
+          await nextFrames(page);
+          const { data } = await sharp(await text.screenshot())
+            .removeAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          let max = 0;
+          for (let i = 0; i + 2 < data.length; i += 3) {
+            const l = luminance(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
+            if (l > max) max = l;
+          }
+          values.push(`${id} ${tag} ${String(width)} px: ${(1.05 / (max + 0.05)).toFixed(2)}`);
+        }
+      }
+    }
+    await testInfo.attach(`banner-contrast-${locale}`, {
+      body: values.join('\n'),
+      contentType: 'text/plain',
+    });
+    console.log(`banner contrast ${locale}:\n${values.join('\n')}`);
   });
 }

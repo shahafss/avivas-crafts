@@ -450,19 +450,25 @@ html:has(#site-menu:popover-open, #cart-drawer:popover-open) {
   padding-block-end: 24px;
   padding-inline: 16px;
   text-align: center;
-  --hero-shadow: 0.5;
+  --copy-shadow: 0.5;
 }
 
-.hero-copy::before {
+/* The soft shadow behind text on a photo: one rule for the hero copy and the banner copy (owner
+   decision 2026-12-04), so the two stay identical. The box sets `--copy-shadow` and the insets. */
+.hero-copy::before,
+.photo-copy-shadow::before {
   content: '';
   position: absolute;
-  inset-block: -16px;
-  inset-inline: 4px;
   z-index: -1;
-  background: rgb(0 0 0 / var(--hero-shadow));
+  background: rgb(0 0 0 / var(--copy-shadow));
   filter: blur(18px);
   border-radius: 40px;
   pointer-events: none;
+}
+
+.hero-copy::before {
+  inset-block: -16px;
+  inset-inline: 4px;
 }
 
 @media (min-width: 40rem) {
@@ -478,7 +484,7 @@ html:has(#site-menu:popover-open, #cart-drawer:popover-open) {
     align-items: start;
     text-align: start;
     gap: 14px;
-    --hero-shadow: 0.3;
+    --copy-shadow: 0.3;
   }
 
   .hero-copy::before {
@@ -494,12 +500,33 @@ html:has(#site-menu:popover-open, #cart-drawer:popover-open) {
   }
 }
 
-/* A banner's copy box (no dark layer, owner decision 2026-11-17): full width at the bottom on
-   phones; from 640 px the inline-start half at full height (right in Hebrew, left in English).
-   Plain classes take no `sm:` prefix, hence the media query. */
+/* A banner's copy box: full width at the bottom on phones; from 640 px the inline-start half at
+   full height (right in Hebrew, left in English). Plain classes take no `sm:` prefix, hence the
+   media query. */
 @media (min-width: 40rem) {
   .banner-copy {
     inline-size: 50%;
+  }
+}
+
+/* The banner's text box (inside `.banner-copy`) has the hero copy's soft shadow (owner decision
+   2026-12-04, replacing the 2026-11-17 "no dark layer"): the shared rule above draws it; here the
+   strength (0.5 on phones, 0.3 from 640 px) and the insets, which are the hero's desktop values on
+   every width because the box has no padding of its own. */
+.photo-copy-shadow {
+  position: relative;
+  isolation: isolate;
+  --copy-shadow: 0.5;
+}
+
+.photo-copy-shadow::before {
+  inset-block: -14px;
+  inset-inline: -26px;
+}
+
+@media (min-width: 40rem) {
+  .photo-copy-shadow {
+    --copy-shadow: 0.3;
   }
 }
 

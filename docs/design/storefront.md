@@ -176,7 +176,7 @@ borders). No example shade had to change.
 | `peach`        | `#F7E5D7` | statement band, made-to-order note (the one highlight, FR-020)                                                                                                       | ink 15.4, ink-2 7.2                                                                              |
 | `mint`         | `#A3D9A5` | footer                                                                                                                                                               | ink 11.7, ink-2 5.5                                                                              |
 | `alert`        | `#A32018` | errors and "not available" only                                                                                                                                      | 7.6 paper, 6.7 photo, 6.2 peach, 5.6 sage                                                        |
-| `on-photo`     | `#FFFFFF` | text and icons over photos: behind the soft shadow of the hero copy, under the blended strip behind the header, straight on the photo in the two banners (accepted exception, [§3.3](#33-space-size-radius-shadow-scrims)) | hero copy: 3.0 or better measured on the real photo from 900 px; the phone heading and the narrow widths are accepted owner exceptions ([§3.3](#33-space-size-radius-shadow-scrims)); 4.6 or better under `--scrim-text`; banners: not guaranteed |
+| `on-photo`     | `#FFFFFF` | text and icons over photos: behind the soft shadow of the hero copy and of the two banners' text (owner decision 2026-12-04; accepted exception, [§3.3](#33-space-size-radius-shadow-scrims)), under the blended strip behind the header | hero copy: 3.0 or better measured on the real photo from 900 px; the phone heading and the narrow widths are accepted owner exceptions ([§3.3](#33-space-size-radius-shadow-scrims)); 4.6 or better under `--scrim-text`; banners: measured, 1.8 to 4.2 (not guaranteed) |
 
 Rules:
 
@@ -234,7 +234,7 @@ body, 600 buttons and the hero line, 700 titles and brand, 800 banner headings (
 - Body measure ≤ 65ch (description, prose, notes). Headings use `text-wrap: balance`.
 - Form inputs are 16 px so iOS does not zoom on focus.
 - The banner lines are 24 px regular on purpose: that is "large text" (WCAG), but the banners have
-  no dark layer, so their contrast is an accepted exception ([§3.3](#33-space-size-radius-shadow-scrims)).
+  only the hero's soft shadow (owner decision 2026-12-04), so their contrast is an accepted exception ([§3.3](#33-space-size-radius-shadow-scrims)).
   The hero line is 20 / 34 px at weight 600 (013); its contrast is measured on the real photo and
   has accepted owner exceptions, see [§3.3](#33-space-size-radius-shadow-scrims).
 
@@ -263,24 +263,24 @@ rgb(6 20 6 / 0.07)` (product card at rest, the product page card) and `shadow-ca
 var(--header-h) }`.
 - **Scrims** (007 D4): white text is readable for any photo and any wording by
   construction only for the blended strip behind the header, because its dark layer belongs to the
-  text. The hero copy is measured on the real photo and the banners have no dark layer; both have
-  accepted owner exceptions (below).
+  text. The hero copy and the banner copy are measured on the real photo (both have the same soft
+  shadow, below); both have accepted owner exceptions.
   - **Text bands.** In each photo section the photo fills the section from behind (the section
     background is `ink`, so the text is readable even before the photo arrives) and the text sits
     in full-width bands that carry their own scrim: the hero has only the top band (the space under
-    the header; since 013 it has no bottom band, its text has the soft shadow below). **The two banners have no dark layer at all** (owner
-    decision 2026-11-17, spec "Owner visual fixes"): their text sits straight on the photo with only
-    the soft text shadow, in a plain `.banner-copy` box (bottom on phones; the reading-start half
+    the header; since 013 it has no bottom band, its text has the soft shadow below). **The two banners have no band** (owner decision 2026-11-17, spec
+    "Owner visual fixes"; since 2026-12-04 their text has the hero's soft shadow, see below): their
+    text sits on the photo in a plain `.banner-copy` box (bottom on phones; the reading-start half
     from 640 px, right in Hebrew and left in English). The owner chose this knowing the white text
     may not reach WCAG AA on light parts of those photos: an accepted exception, measured and
-    reported at the gate (007 T087). Classes in
+    reported at the gate (007 T087) and again on 2026-12-04. Classes in
     `globals.css`: `.scrim-band` (kept only as the positioned base of the top strip) with the
     `-top` variant (the `-banner` variant was removed on 2026-11-17 and the `-bottom` variant and
     its feather on 2026-12-03, 013). The hero has no text in its top band (Phase D gate, 007 D20):
     the top band is the blended strip below.
   - **Hero copy shadow** (013, `.hero-copy::before`): the hero line and its button have no band;
     behind them only a soft blurred black box (`filter: blur(18px)`, radius 40 px) that hugs the
-    copy: black 0.5 on phones, 0.3 from 640 px (`--hero-shadow`). `--scrim-large` is removed (only
+    copy: black 0.5 on phones, 0.3 from 640 px (`--copy-shadow`). `--scrim-large` is removed (only
     the old bottom band used it). Readability is measured on the real photo, not computed:
     `tests/e2e/home.spec.ts` hides the `h1` text, screenshots its box and takes the brightest
     pixel under it (white text, ratio `1.05 / (L + 0.05)`) at 320, 375, 640, 900, 1280, 1440 and
@@ -293,6 +293,19 @@ var(--header-h) }`.
     2026-12-03)**: the phone heading (20 px, weight 600; 4.13:1 was the mockup estimate before implementation, the real-page values are above) counts as large text only
     if 600 is taken as bold, and strictly "bold" is 700; the owner kept the mockup, like the
     banners. Re-measure if the photo changes.
+  - **Banner copy shadow** (owner decision 2026-12-04, replacing the 2026-11-17 "no dark layer"):
+    the banner's text box (`.photo-copy-shadow`, inside `.banner-copy`) has the same soft shadow as
+    the hero copy: one shared `::before` rule in `globals.css` (black, `filter: blur(18px)`, radius
+    40 px, behind the text with `z-index: -1` in an isolated box), strength 0.5 below 640 px and 0.3
+    from 640 px (`--copy-shadow`), insets `-14px` block and `-26px` inline on every width (the box
+    has no padding). The banner section has `overflow: clip`, so the blur never spills onto the next
+    section. Measured 2026-12-04 with the same method as the hero (the text made transparent, the
+    brightest pixel under its box, white text, `1.05 / (L + 0.05)`; `home.spec.ts` attaches the values
+    and asserts no minimum, the owner set no threshold). The lower of the two banners, he / en,
+    h2 then the `p` line: 320 px 3.05 / 2.78 and 4.10 / 4.10; 375 px 2.98 / 2.43 and 4.14 / 4.10;
+    640 px 2.16 / 2.23 and 2.19 / 2.20; 900 px 2.15 / 1.75 and 2.18 / 2.18; 1280 px 2.10 / 2.05 and
+    2.21 / 2.19; 1440 px 2.13 / 2.15 and 2.22 / 2.18; 1920 px 1.80 / 2.49 and 2.34 / 2.63. Still an
+    accepted exception, below 3:1 on most widths.
   - **Blended strip behind the header** (007 D20, FR-042): the hero's top band holds no text and is
     only the darkening behind the see-through header. Its element has a fixed block size
     `calc(var(--header-h) + 140px)`, no padding, no `::after` feather and no `.scrim-band` base paint
@@ -309,8 +322,9 @@ var(--header-h) }`.
     overflowing it. A soft text shadow is added for comfort and is not counted.
   - `tests/e2e/home.spec.ts` checks, in both languages, that the hero holds exactly one scrim
     band (the top strip), that the copy's shadow is 0.5 black on phones and 0.3 from 640 px with
-    a blur, that it hugs the text, and the contrast above (the banners are checked for no dark
-    layer instead, 2026-11-17) and that
+    a blur, that it hugs the text, and the contrast above (the banners are checked for the same
+    shadow, 0.5 / 0.3 with a blur and a clipping section, 2026-12-04, and their contrast is only
+    measured and attached) and that
     the whole header lies inside the blended strip's first `var(--header-h)` at the top of the page
     ([§11](#11-verification)).
 
@@ -1268,9 +1282,11 @@ exceptions).
 (lazy), one band of text and one button; used twice on the home page. Minimum height: phone
 `clamp(520px, 140vw, 600px)`; from 640 px `clamp(420px, 42vw, 620px)`. The band sits at the bottom on
 phones and in the reading-start half from 640 px (right in Hebrew, left in English), vertically
-centred there, in a plain `.banner-copy` box with **no dark layer** (owner decision 2026-11-17:
-only the soft text shadow; the white text may miss WCAG AA on light parts of the photo, an
-accepted exception reported with measurements). Content (max 30rem, 14 px gap): h2 (`clamp(40px, 6.4vw, 76px)` / 1.0, 800,
+centred there, in a plain `.banner-copy` box with no band. The text box (`.photo-copy-shadow`) has
+the same soft shadow as the hero copy (owner decision 2026-12-04, replacing the 2026-11-17 "no
+dark layer"; [§3.3](#33-space-size-radius-shadow-scrims)), and the section has `overflow: clip`; the
+white text may still miss WCAG AA on light parts of the photo, an accepted exception reported with
+measurements. Content (max 30rem, 14 px gap): h2 (`clamp(40px, 6.4vw, 76px)` / 1.0, 800,
 balanced), one line (24/1.35, max 34ch), and a `soft` `LinkButton` to `/{locale}/shop`
 (`data-testid="home-banner-button"`). Texts: `shop.home.bannerChild.*` and
 `shop.home.bannerShelf.*` ([§8.1](#81-home-locale)).
@@ -1529,7 +1545,7 @@ text aligned left), not a mirrored Hebrew page; every banner button, the band li
 "view all" lead to `/{locale}/shop`; the row swipes, its arrows work from 900 px, are disabled at
 the ends and move the row instantly under reduced motion; no horizontal page scroll at 320 px;
 header, banner buttons, band link and social links are at least 44×44 px; the hero line has its soft shadow, no bottom band, and the
-banner text has no dark layer, in both languages; the phone hero download is a phone variant under 200 KB;
+banner text has the same soft shadow, in both languages; the phone hero download is a phone variant under 200 KB;
 axe reports no violations.
 
 States: no pieces in the home-row category → no row; empty shop → hero, banners and band. Error →
@@ -1967,7 +1983,7 @@ and on no other page.
 | Direction and layout: `dir`/`lang`; gallery at inline-start (right in he, left in en) at 1280 px; header order mirrored; no horizontal overflow at 320 and 375 px on every public page; no `style=` attribute in the server-rendered HTML, and none in the DOM apart from Next's own `next-route-announcer`; every product `<img>` (cards, gallery photos, thumbnails and zoom image, cart and order lines) has `srcset`, `sizes`, `width`, `height`; header, buy-box, cart and checkout controls ≥ 44×44 px; zoom dialog arrow keys follow direction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `tests/e2e/storefront-layout.spec.ts` (T125)                                                                                                                                                            |
 | No `style` prop, no physical Tailwind utilities, no physical CSS properties                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | ESLint (T002) + `pnpm check:css`                                                                                                                                                                        |
 | First-load JS ≤ 150 KB gz on every storefront route (checkout ≤ 155 KB, product ≤ 152 KB, 157 KB with the drawer open)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `tests/e2e/bundle-size.spec.ts` (T087): sums the gzipped size of the JS each route loads in Chromium; part of `pnpm test:e2e` (so in CI)                                                                |
-| Home page (`tests/e2e/home.spec.ts`, added to the storefront specs so it also runs on WebKit): section order; banner buttons, band link and "view all" lead to `/{locale}/shop`; the home row (cards from the home-row category only, swipe/scroll, arrows from 900 px, disabled at the ends, instant under reduced motion, RTL direction, no page sideways scroll); alt texts in both languages; the phone hero is a phone variant under 200 KB; the hero (013): the h1 is `shop.home.hero.title` and the only one, not the shop name; weight 600; the line is centred at the bottom on phones and 40 px from the left, `--header-h` + 18 px from the top from 640 px, in both languages; the button leads to All pieces and shows the white focus ring; one scrim band only (the top strip); the copy's shadow 0.5 / 0.3 with a blur; contrast measured on the real photo at seven widths, asserted from 900 px (accepted owner exception below that, [§3.3](#33-space-size-radius-shadow-scrims)); no dark layer on the two banners (no `scrim-band` class, transparent copy box, no feather); header: transparent with no blur at scroll 0, the frosted white bar with ink text and a backdrop blur once scrolled 2 px (after the 250 ms transition), transparent again at 0, a 250 ms transition declared, and the same end states under reduced motion, in all three projects; the frosted bar also on a category page | `tests/e2e/home.spec.ts`                                                                                                                                                                                |
+| Home page (`tests/e2e/home.spec.ts`, added to the storefront specs so it also runs on WebKit): section order; banner buttons, band link and "view all" lead to `/{locale}/shop`; the home row (cards from the home-row category only, swipe/scroll, arrows from 900 px, disabled at the ends, instant under reduced motion, RTL direction, no page sideways scroll); alt texts in both languages; the phone hero is a phone variant under 200 KB; the hero (013): the h1 is `shop.home.hero.title` and the only one, not the shop name; weight 600; the line is centred at the bottom on phones and 40 px from the left, `--header-h` + 18 px from the top from 640 px, in both languages; the button leads to All pieces and shows the white focus ring; one scrim band only (the top strip); the copy's shadow 0.5 / 0.3 with a blur; contrast measured on the real photo at seven widths, asserted from 900 px (accepted owner exception below that, [§3.3](#33-space-size-radius-shadow-scrims)); the two banners have no scrim band, a blurred shadow behind their copy (0.5 black on phones, 0.3 from 640 px), a transparent copy box with no gradient, and a section that clips the blur, and their contrast is only measured and attached (no minimum); header: transparent with no blur at scroll 0, the frosted white bar with ink text and a backdrop blur once scrolled 2 px (after the 250 ms transition), transparent again at 0, a 250 ms transition declared, and the same end states under reduced motion, in all three projects; the frosted bar also on a category page | `tests/e2e/home.spec.ts`                                                                                                                                                                                |
 | Design tokens: no removed colour name left in `src/`; every contrast pair in [§3.1](#31-colour) recomputed from `globals.css`; `on-photo` over `--scrim-text` at least 4.5:1 (`--scrim-large` is gone, 013)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `tests/unit/design-tokens.test.ts`                                                                                                                                                                      |
 | Home photos: every manifest file exists with the listed size, is WebP with no EXIF/XMP; the phone files (hero included) at most 190 KB; wide files at most 450 KB; no file in `public/site-photos/` that the manifest does not list                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `tests/unit/home-photos.test.ts`                                                                                                                                                                        |
 | Square product photos: `\|width − height\| ≤ 1 px` for card, gallery main, thumbnail, cart-line and checkout-line photo boxes; the header, banner buttons, band link and social links are at least 44×44 px; no sideways scroll at 320 and 375 px on the home page and on a product with "You may also like"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `tests/e2e/storefront-layout.spec.ts`                                                                                                                                                                   |
@@ -2399,7 +2415,7 @@ the create form); only the name rule changes.
 | Google Fonts `<link>`, `Heebo` / Arial fallbacks                                       | `next/font` self-hosted Rubik                                                                                                                                                                                                                           | CSP and no third-party requests                                                                                                                       |
 | `<style>` block and classes; the example's own script (language toggle, header switch) | Tailwind 4 utilities + `@theme` tokens, no `style` attributes; the header's see-through-to-white fade is a CSS transition keyed off `data-at-top`, set by the tiny `HeaderScrollState` island ([§4](#header-states)), and texts come from the message files | CSP, plan; one tiny client island for the header                                                                                                      |
 | Hero line `clamp(18px, 2.2vw, 24px)` (18 px on phones)                                 | superseded: 007 Phase D removed the tagline; 013 has a 20 / 34 px weight-600 line | the hero's contrast is measured, not by construction ([§3.3](#33-space-size-radius-shadow-scrims)) |
-| Banner line `clamp(17px, 1.8vw, 20px)`                                                 | 24 px / 1.35                                                                                                                                                                                                                                                | 24 px is large text (WCAG); the banners have no dark layer, an accepted exception ([§3.3](#33-space-size-radius-shadow-scrims))                                                                                                                                         |
+| Banner line `clamp(17px, 1.8vw, 20px)`                                                 | 24 px / 1.35                                                                                                                                                                                                                                                | 24 px is large text (WCAG); the banners have only the soft shadow (2026-12-04), an accepted exception ([§3.3](#33-space-size-radius-shadow-scrims))                                                                                                                                         |
 | Hero shop name up to 150 px                                                            | replaced by the 013 search line: 20 px (phone) / 34 px from 640 px, weight 600 | the owner chose a short search line and a button instead of a big shop name (013) |
 | Gradient overlays over the whole photo (about 45 % top, 55 % bottom, 62–70 % banners)  | only the blended strip behind the header (`--scrim-text` 55 %); the hero copy has a soft blurred shadow (013); no bottom band, no feather | contrast measured on the real photo ([§3.3](#33-space-size-radius-shadow-scrims)) |
 | Header switches to white with a script                                                 | a 250 ms CSS transition keyed off `data-at-top`, set by a tiny client island (`HeaderScrollState`); white from 1 px of scroll; without JavaScript the frosted bar always (`scripting: none`)                                                                | owner: as little JavaScript as possible                                                                                                               |
@@ -2493,7 +2509,7 @@ the create form); only the name rule changes.
     shop name is centred; the home header is see-through only at scroll 0 and fades in time (250 ms) to the
     frosted bar from 1 px, by a small client island (replaces the instant switch of item 5); the white bar is frosted (85 % paper, blur 12 px, saturate 1.4; solid
     where `backdrop-filter` is missing); the two banners lose their dark layer (accepted contrast
-    exception, measured at the gate). Change log: sections 3.3, 3.5, 4, 7.18, 7.28, 7.29 amended.
+    exception, measured at the gate; they got the hero's soft shadow on 2026-12-04, item 20). Change log: sections 3.3, 3.5, 4, 7.18, 7.28, 7.29 amended.
 12. **Menu and cart drawers** (owner answers 2026-11-17, spec "Owner answers: menu and cart drawers",
     007 D21, FR-044–FR-048, T091–T098): the hamburger menu is a modal drawer at the reading-start
     side and the cart button opens a modal cart drawer at the reading-end side, both from the
@@ -2570,3 +2586,9 @@ the create form); only the name rule changes.
     2026-12-04, no fix ([§3.3](#33-space-size-radius-shadow-scrims)). Change log: sections 1, 3.1,
     3.2, 3.3, 4, 7.28, 7.35, 8.1, 10, 11, 13, 14 amended. Decisions:
     `specs/013-home-hero-line/research.md` D1–D7.
+20. **Soft shadow behind the banner text** (owner request 2026-12-04, no Spec Kit feature): the two
+    home photo banners get the hero copy's soft shadow (black 0.5 on phones, 0.3 from 640 px,
+    blur 18 px), one shared CSS rule; the banner section clips the blur. This replaces the
+    2026-11-17 "no dark layer" (item 11) for the banners. Contrast is measured, not asserted (no
+    threshold chosen): [§3.3](#33-space-size-radius-shadow-scrims). Change log: sections 3.1, 3.3,
+    7.29, 11, 14 amended.
