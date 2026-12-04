@@ -2,16 +2,19 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { JsonLd } from '@/components/shop/JsonLd';
+import { HomeAbout } from '@/components/shop/HomeAbout';
 import { HomeHero } from '@/components/shop/HomeHero';
 import { HomeRow } from '@/components/shop/HomeRow';
 import { PhotoBanner } from '@/components/shop/PhotoBanner';
 import { StatementBand } from '@/components/shop/StatementBand';
 import { routing } from '@/i18n/routing';
-import { pick } from '@/lib/i18n-fallback';
 import { getHomeRow } from '@/server/catalog/public-queries';
-import { pageMetadata } from '@/server/seo';
+import { getEnv } from '@/server/env';
+import { fullTitle, pageMetadata } from '@/server/seo';
 import { getSettings } from '@/server/settings/settings';
 import { shopNameFor } from '@/server/settings/shop-name';
+import { siteGraph } from '@/server/structured-data';
 
 /**
  * The sections under the row, in the order of the Shopify shop the owner chose (FR-010 as
@@ -21,7 +24,8 @@ const LOWER_SECTIONS = ['bannerChild', 'band', 'bannerShelf'] as const;
 
 const TEST_IDS = { bannerChild: 'home-banner-child', bannerShelf: 'home-banner-shelf' } as const;
 
-// The layout supplies the title; the home page adds its canonical and language versions.
+// The home title is the search phrase; the layout's template adds the shop name. The preview
+// title is the full title, built by the same helper (contracts/metadata.md, row "Home").
 export async function generateMetadata({
   params,
 }: {
@@ -29,13 +33,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const [settings, common] = await Promise.all([
+  const [settings, t] = await Promise.all([
     getSettings(),
-    getTranslations({ locale, namespace: 'common' }),
+    getTranslations({ locale, namespace: 'shop.meta' }),
   ]);
   const siteName = shopNameFor(settings, locale).text;
-  const description = common('meta.description');
-  return pageMetadata({ locale, path: '', title: siteName, description, siteName });
+  return {
+    title: t('homeTitle'),
+    ...pageMetadata({
+      locale,
+      path: '',
+      title: fullTitle(t('homeTitle'), siteName),
+      description: t('description.home'),
+      siteName,
+    }),
+  };
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -51,8 +63,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <div data-full-bleed>
+      <JsonLd data={siteGraph({ origin: getEnv().APP_ORIGIN, locale, settings })} />
       <HomeHero
-        name={pick(locale, settings.shopNameHe, settings.shopNameEn)}
+        title={home('hero.title')}
+        button={home('hero.button')}
+        href={shop}
         alt={home('hero.alt')}
       />
       {row === null ? null : <HomeRow row={row} locale={locale} />}
@@ -95,6 +110,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             );
         }
       })}
+      <HomeAbout
+        heading={home('about.heading')}
+        paragraphs={[home('about.p1'), home('about.p2')]}
+        linkText={home('about.link')}
+        href={`/${locale}/pages/about`}
+      />
     </div>
   );
 }

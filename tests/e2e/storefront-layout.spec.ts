@@ -937,9 +937,12 @@ test('tabbing through every header control keeps each focused element fully insi
 });
 
 // Owner answer 2026-11-24 (FR-018): the logo never moves, so with three header categories at about
-// 1024 px the names are cut with "…" (down to the 44 px target). Where the half is wide enough,
-// ordinary 12-character names still show in full; wide-letter ones are always cut and never overlap.
-test('12-character category names: cut with an ellipsis when the half is full (three at 1024 px), whole where it fits (two at 1024 px, three at 1280 px), never overlapping', async ({
+// 1024 px the names are cut with "…" (down to the 44 px target). Owner decision 2026-12-04: with
+// Rubik (91 px he, 87 px en for an ordinary 12-character name) the half is also too narrow at
+// 1024 px with two links and at 1280 px with three, so "…" is accepted there; the names show in
+// full at 1280 px with two links (three do not fit even at 1920 px). Wide-letter names are always
+// cut and never overlap.
+test('12-character category names: cut with an ellipsis when the half is full (1024 px, and three at 1280 px), whole where it fits (two at 1280 px), never overlapping', async ({
   page,
 }) => {
   const original = await readCategoryNames();
@@ -949,9 +952,10 @@ test('12-character category names: cut with an ellipsis when the half is full (t
     { kind: 'wide', he: 'שששששששששששש', en: 'WWWWWWWWWWWW' },
   ] as const;
   const layouts = [
-    { width: 1024, header: ['sample-candles', null], showsInFull: true },
+    { width: 1024, header: ['sample-candles', null], showsInFull: false },
     { width: 1024, header: ['sample-candles', 'sample-ceramics'], showsInFull: false },
-    { width: 1280, header: ['sample-candles', 'sample-ceramics'], showsInFull: true },
+    { width: 1280, header: ['sample-candles', 'sample-ceramics'], showsInFull: false },
+    { width: 1280, header: ['sample-candles', null], showsInFull: true },
   ] as const;
   try {
     for (const layout of layouts) {

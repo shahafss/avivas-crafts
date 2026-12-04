@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
+import { icon192, icon512 } from '../../src/lib/brand';
 import { checkImageMetadata } from '../../scripts/check-image-metadata';
 import { contentBox, cutOut, regionFrom } from '../../scripts/brand-cutout';
 import {
@@ -89,6 +90,25 @@ describe('brand assets', () => {
       expect((await sharp(join(BRAND_DIR, entry.file)).metadata()).format).toBe('webp');
     }
     expect((await sharp(join(BRAND_DIR, m.og.file)).metadata()).format).toBe('jpeg');
+  });
+
+  it('icon192() and icon512() return the paths of the 192 and 512 px icons', async () => {
+    const m = loadManifest();
+    for (const [fn, width] of [
+      [icon192, 192],
+      [icon512, 512],
+    ] as const) {
+      const src = fn();
+      expect(src.startsWith('/brand/'), src).toBe(true);
+      expect(
+        m.icons.some((e) => e.width === width && src === `/brand/${e.file}`),
+        src,
+      ).toBe(true);
+      const path = join(ROOT, 'public', src);
+      expect(existsSync(path), src).toBe(true);
+      const meta = await sharp(path).metadata();
+      expect([meta.width, meta.height]).toEqual([width, width]);
+    }
   });
 
   it('keeps every file within its budget', () => {

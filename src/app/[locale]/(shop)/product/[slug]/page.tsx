@@ -27,6 +27,7 @@ import { effectivePaymentMethods } from '@/server/payments/availability';
 import { alternates, ogLocale } from '@/server/seo';
 import { getSettings, getZoneForCountry } from '@/server/settings/settings';
 import { shopNameFor } from '@/server/settings/shop-name';
+import { breadcrumbList } from '@/server/structured-data';
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -173,6 +174,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const base = `/${locale}`;
   const shippingPage = `${base}/pages/shipping-returns`;
 
+  const origin = getEnv().APP_ORIGIN;
   const crumbs = [
     { label: common('home'), href: base },
     ...(category === null
@@ -212,6 +214,13 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <div className="grid gap-8 pt-2 lg:gap-10">
       <JsonLd data={jsonLd} />
+      <JsonLd
+        data={breadcrumbList({
+          origin,
+          crumbs,
+          pageUrl: `${origin}/${locale}/product/${product.slug}`,
+        })}
+      />
       <div className="grid gap-4">
         <Breadcrumbs label={t('breadcrumbs')} items={crumbs} />
         <NextIntlClientProvider locale={locale} messages={clientMessages}>

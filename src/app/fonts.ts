@@ -1,7 +1,7 @@
-import { Assistant } from 'next/font/google';
+import { Rubik } from 'next/font/google';
 
-export const assistant = Assistant({
+export const rubik = Rubik({
   subsets: ['hebrew', 'latin'],
-  variable: '--font-assistant',
+  variable: '--font-rubik',
   display: 'swap',
 });

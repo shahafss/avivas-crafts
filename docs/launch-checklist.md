@@ -369,6 +369,52 @@ Only when the shop is already live and 007 is the release being deployed.
 **Do**: share the shop's link. **Check**: the first real order arrives with its email, and
 appears in the admin.
 
+## 20. Being found on Google (feature 012)
+
+Steps that happen outside the site, mostly the owner's own Google account. Do them after the shop is
+live (section 11 onward) and in this order. Google decides what it shows and when: **no position in
+the results is promised**, and nothing here can force one. The site itself needs no tag, file or
+setting for any of these steps.
+
+1. **Release first.** **Where**: `https://<shop domain>/he`. **Do**: deploy the 012 release
+   (section 11 for the deploy, section 15 for the checks). **Check**: the browser tab of
+   `https://<shop domain>/he` shows the new title ("בובות סרוגות ויצירות צמר בעבודת יד · <shop name>").
+2. **Confirm the site in Google Search Console.** **Where**: `search.google.com/search-console`,
+   signed in with the owner's Google account, then Cloudflare > the domain > DNS > Records.
+   **Do**: add a property of the kind **Domain** (not "URL prefix") for `<shop domain>`; copy the
+   TXT record Google shows; add it in Cloudflare DNS (type TXT, name `@`, the value Google gave);
+   go back to Search Console and press Verify. **Check**: Search Console shows the property as
+   verified. Note: the TXT record must stay in place, or the property stops being verified. If the
+   owner does not manage Cloudflare herself, whoever does adds the record.
+3. **Submit the sitemap.** **Where**: Search Console > Sitemaps. **Do**: enter `sitemap.xml` and
+   press Submit. **Check**: the status is "Success" (it can show "Couldn't fetch" for a day first).
+4. **Ask Google to index the two home pages.** **Where**: Search Console > URL Inspection.
+   **Do**: enter `https://<shop domain>/he` and press "Request indexing"; repeat for
+   `https://<shop domain>/en`. **Check**: each shows "Indexing requested".
+5. **Create a Google Business Profile.** **Where**: `business.google.com`, with the owner's Google
+   account. **Do**: enter the business name as on the site; choose a category (for example a
+   handmade gift shop or a craft shop); choose "I deliver goods and services to my customers" and,
+   if the owner does not want her home address on the map, do not show the address and set a
+   service area instead; enter the phone and the website `https://<shop domain>`; finish Google's
+   verification. **Check**: the profile is "Verified". Note: Google decides the verification
+   method (a postcard, a call, a video), and it can take days.
+6. **Link to the shop from the social pages.** **Where**: the owner's Instagram, Facebook and
+   TikTok profiles, then `https://<shop domain>/admin/settings`, "הרשתות החברתיות שלי" (owner guide
+   chapter 12). **Do**: put `https://<shop domain>` as the website in each profile the owner has;
+   then save the addresses of those pages in the settings. **Check**: each profile shows the shop's
+   link, and the footer of the shop shows the icons of the pages saved.
+7. **Check the data with Google's tool.** **Where**: `search.google.com/test/rich-results`, tab
+   "URL". **Do**: test `https://<shop domain>/he`, then one product page. **Check**: no errors
+   (warnings about optional product details, such as shipping or returns, are expected; see
+   `specs/012-search-visibility/quickstart.md`). The tool has no "site name" item; that is
+   expected.
+8. **Look again after 4 and after 8 weeks.** **Where**: google.com, and Search Console >
+   Performance. **Do**: search the shop's name (the result's top line should show the shop's name
+   and icon) and "אביבה שמואל"; open Search Console > Pages and Performance. **Check**: the shop
+   and the name appear. If not, review Pages and Performance with the developer (this is a
+   look, not a pass or fail test: general searches such as "בובות סרוגות" are contested by big
+   shops and can take months).
+
 ## Running cost
 
 About **₪60 per month**: Render web service Starter (~₪26), Postgres Basic-256mb (~₪23), the backup cron job (~₪4),

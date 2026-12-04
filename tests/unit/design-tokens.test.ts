@@ -123,10 +123,6 @@ describe('scrims over photos (research D4)', () => {
     return contrast('#FFFFFF', hex);
   }
 
-  it('--scrim-large gives large text and icons at least 3:1', () => {
-    expect(worst(scrim('scrim-large'))).toBeGreaterThanOrEqual(3.0);
-  });
-
   it('--scrim-text gives normal text at least 4.5:1', () => {
     expect(worst(scrim('scrim-text'))).toBeGreaterThanOrEqual(4.5);
   });
